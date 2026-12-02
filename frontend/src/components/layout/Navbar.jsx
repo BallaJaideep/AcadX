@@ -1,32 +1,69 @@
-import { useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { NavLink, useNavigate, useLocation } from "react-router-dom";
+import { Menu, X, User, LogOut, ChevronDown, Sparkles } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { fileUrl } from "../../utils/fileUrl";
 import "./Navbar.css";
 
 const Navbar = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const profileDropdownRef = useRef(null);
   const role = user?.role;
+
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      if (profileDropdownRef.current && !profileDropdownRef.current.contains(e.target)) {
+        setIsProfileMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setIsProfileMenuOpen(false);
+      }
+    };
+
+    if (isProfileMenuOpen) {
+      document.addEventListener("mousedown", handleOutsideClick);
+      document.addEventListener("keydown", handleKeyDown);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isProfileMenuOpen]);
 
   const handleLogout = () => {
     logout();
     setIsMenuOpen(false);
+    setIsProfileMenuOpen(false);
     navigate("/");
   };
 
-  const closeMenu = () => setIsMenuOpen(false);
+  const closeMenu = () => {
+    setIsMenuOpen(false);
+    setIsProfileMenuOpen(false);
+  };
 
-  const renderLink = (to, label) => (
-    <NavLink
-      to={to}
-      onClick={closeMenu}
-      className={({ isActive }) => `acadx-nav-link ${isActive ? "active" : ""}`}
-    >
-      {label}
-    </NavLink>
-  );
+  const renderLink = (to, label) => {
+    const isResumeStudio = to === "/student/resume-studio";
+    const isCustomActive = isResumeStudio ? location.pathname.startsWith("/student/resume-studio") : false;
+
+    return (
+      <NavLink
+        to={to}
+        onClick={closeMenu}
+        className={({ isActive }) =>
+          `acadx-nav-link ${isResumeStudio ? "resume-studio-link" : ""} ${isActive || isCustomActive ? "active" : ""}`
+        }
+      >
+        {label}
+      </NavLink>
+    );
+  };
 
   return (
     <header className={`acadx-navbar ${isMenuOpen ? "drawer-open" : ""}`}>
@@ -77,7 +114,7 @@ const Navbar = () => {
               {renderLink("/student/requests", "Mentor Requests")}
               {renderLink("/milestones", "Milestones")}
               {renderLink("/portfolio", "Portfolio")}
-              {renderLink("/student/complaint", "HOD Complaint")}
+              {renderLink("/student/resume-studio", "Resume Studio ✦")}
             </nav>
           )}
 
@@ -98,20 +135,117 @@ const Navbar = () => {
           )}
         </div>
 
-        {/* RIGHT: User Info + Logout (Desktop) */}
+        {/* RIGHT: Profile Control + Logout (Desktop) */}
         <div className="nav-right desktop-only">
           {user?.role && (
-            <div className="user-profile-summary">
-              <span className="user-name-meta">{user.name || "Administrator"}</span>
-              <span className={`role-badge ${user.role.toLowerCase()}`}>
-                {user.role}
-              </span>
+            <div className="nav-profile-wrapper" ref={profileDropdownRef}>
+              <button
+                type="button"
+                className={`nav-profile-trigger ${isProfileMenuOpen ? "active" : ""}`}
+                onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+                aria-expanded={isProfileMenuOpen}
+                aria-haspopup="true"
+                aria-label="User Profile Menu"
+              >
+                <div className={`nav-avatar-icon ${user.role.toLowerCase()}`}>
+                  {user.profilePhoto ? (
+                    <img
+                      src={fileUrl(user.profilePhoto)}
+                      alt={user.name || "Profile"}
+                      className="nav-avatar-img"
+                    />
+                  ) : (
+                    <User size={17} />
+                  )}
+                </div>
+                <div className="user-profile-summary">
+                  <span className="user-name-meta">{user.name || "User"}</span>
+                  <span className={`role-badge ${user.role.toLowerCase()}`}>
+                    {user.role}
+                  </span>
+                </div>
+                <ChevronDown size={14} className={`nav-dropdown-chevron ${isProfileMenuOpen ? "rotated" : ""}`} />
+              </button>
+
+              {/* MODERN PROFILE DROPDOWN */}
+              {isProfileMenuOpen && (
+                <div className="acadx-profile-dropdown" role="menu">
+                  <div className="dropdown-user-header">
+                    <div className={`dropdown-avatar ${user.role.toLowerCase()}`}>
+                      {user.profilePhoto ? (
+                        <img
+                          src={fileUrl(user.profilePhoto)}
+                          alt={user.name}
+                          className="dropdown-avatar-img"
+                        />
+                      ) : (
+                        <User size={20} />
+                      )}
+                    </div>
+                    <div className="dropdown-user-details">
+                      <div className="dropdown-user-name">{user.name}</div>
+                      <div className="dropdown-user-sub">
+                        <span className={`role-badge ${user.role.toLowerCase()}`}>
+                          {user.role}
+                        </span>
+                        {user.department && (
+                          <span className="dropdown-dept-tag">{user.department}</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="dropdown-divider"></div>
+
+                  <div className="dropdown-actions">
+                    <button
+                      type="button"
+                      className="dropdown-item"
+                      onClick={() => {
+                        setIsProfileMenuOpen(false);
+                        navigate("/profile");
+                      }}
+                      role="menuitem"
+                    >
+                      <User size={16} className="dropdown-item-icon" />
+                      <span>My Profile</span>
+                    </button>
+
+                    {role === "student" && (
+                      <button
+                        type="button"
+                        className="dropdown-item"
+                        onClick={() => {
+                          setIsProfileMenuOpen(false);
+                          navigate("/portfolio");
+                        }}
+                        role="menuitem"
+                      >
+                        <Sparkles size={16} className="dropdown-item-icon" />
+                        <span>Career Portfolio</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="dropdown-divider"></div>
+
+                  <button
+                    type="button"
+                    className="dropdown-item dropdown-logout-item"
+                    onClick={handleLogout}
+                    role="menuitem"
+                  >
+                    <LogOut size={16} className="dropdown-item-icon" />
+                    <span>Logout System</span>
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
           <div className="nav-divider"></div>
 
-          <button className="nav-logout-btn" onClick={handleLogout}>
+          <button className="nav-logout-btn" onClick={handleLogout} title="Logout System">
             <span>Logout</span>
           </button>
         </div>
@@ -126,9 +260,21 @@ const Navbar = () => {
       {/* MOBILE DRAWER OVERLAY */}
       <div className={`nav-mobile-drawer ${isMenuOpen ? "active" : ""}`}>
         <div className="drawer-content">
-          <div className="drawer-user-header">
+          <div
+            className="drawer-user-header"
+            onClick={() => {
+              closeMenu();
+              navigate("/profile");
+            }}
+            style={{ cursor: "pointer" }}
+            title="View Profile"
+          >
             <div className={`drawer-avatar-small ${user?.role?.toLowerCase()}`}>
-              {user?.name?.charAt(0) || "A"}
+              {user?.profilePhoto ? (
+                <img src={fileUrl(user.profilePhoto)} alt="Avatar" className="drawer-avatar-img" />
+              ) : (
+                <User size={18} />
+              )}
             </div>
             <div className="drawer-user-info">
               <span className="drawer-name">{user?.name}</span>
@@ -137,6 +283,8 @@ const Navbar = () => {
           </div>
 
           <nav className="drawer-nav">
+            {renderLink("/profile", "My Profile")}
+
             {role === "student" && (
               <>
                 {renderLink("/student/dashboard", "Dashboard")}
@@ -144,7 +292,7 @@ const Navbar = () => {
                 {renderLink("/student/requests", "Mentor Requests")}
                 {renderLink("/milestones", "Milestones")}
                 {renderLink("/portfolio", "Portfolio")}
-                {renderLink("/student/complaint", "HOD Complaint")}
+                {renderLink("/student/resume-studio", "Resume Studio ✦")}
               </>
             )}
 

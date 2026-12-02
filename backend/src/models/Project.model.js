@@ -20,6 +20,11 @@ const projectSchema = new mongoose.Schema(
       default: "",
     },
 
+    suggestionSteps: {
+      type: String,
+      default: "",
+    },
+
     objective: {
       type: String,
       default: "",
@@ -95,6 +100,21 @@ const projectSchema = new mongoose.Schema(
       default: null,
     },
 
+    // --- AI Agent Review Reference ---
+    latestAiReview: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "AIProjectReview",
+      default: null,
+    },
+
+    // --- Progress Tracking ---
+    progress: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 100,
+    },
+
     // --- Developer Analytics / Project Health ---
     githubUrl: {
       type: String,
@@ -129,7 +149,45 @@ const projectSchema = new mongoose.Schema(
           default: Date.now
         }
       }
-    ]
+    ],
+    // --- Faculty Interventions & Guidance (Phase 10) ---
+    facultyInterventions: [
+      {
+        facultyId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+          required: true,
+        },
+        type: {
+          type: String,
+          enum: ["COMMENT", "CORRECTIVE_ACTION", "ACKNOWLEDGE_BLOCKER"],
+          default: "COMMENT",
+        },
+        message: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+        actionRequired: {
+          type: String,
+          default: "",
+          trim: true,
+        },
+        blockerRef: {
+          type: String,
+          default: "",
+          trim: true,
+        },
+        isConfidential: {
+          type: Boolean,
+          default: false,
+        },
+        createdAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
   },
   { timestamps: true }
 );

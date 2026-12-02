@@ -1,10 +1,14 @@
+/* ================================================================
+   ACADX · CREATE PROJECT — uses global design tokens from index.css
+================================================================ */
+
 /* Main Container */
 .exe-main-container {
     width: 100%;
     max-width: 1280px;
     display: flex;
     flex-direction: column;
-    gap: 80px;
+    gap: 60px;
 }
 
 /* ─── Inventory List (Dashboard Sync) ─── */

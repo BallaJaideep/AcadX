@@ -35,6 +35,11 @@ const mentorRequestSchema = new mongoose.Schema(
       enum: ["PENDING", "APPROVED", "REJECTED", "REJECTED_RECREATE"],
       default: "PENDING",
     },
+    aiReviewId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "AIProjectReview",
+      default: null,
+    },
     projectRegenerated: {
       type: Boolean,
       default: false,

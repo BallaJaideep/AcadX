@@ -1,8 +1,12 @@
 import { useState } from "react";
 import TaskItem from "./TaskItem";
 import ComplaintBox from "./ComplaintBox";
+import FacultyMilestoneEditorModal from "./FacultyMilestoneEditorModal";
 import api from "../../api/client";
-import { CheckCircle2, Info, Plane, Hash, Activity, Zap, MessageSquare, ShieldAlert } from "lucide-react";
+import { 
+  CheckCircle2, Info, Plane, Hash, Activity, Zap, MessageSquare, 
+  ShieldAlert, Sparkles, Edit3, Calendar, CheckSquare 
+} from "lucide-react";
 import { ensureAbsoluteUrl } from "../../utils/linkUtils";
 import "./MilestoneCard.css";
 
@@ -10,8 +14,9 @@ import "./MilestoneCard.css";
  * MilestoneCard Component
  * Represents a weekly academic phase with tasks, resources, and a dedicated Doubt Portal.
  */
-const MilestoneCard = ({ milestone, role, reload }) => {
+const MilestoneCard = ({ milestone, role, reload, projectId }) => {
   const [showDoubtCenter, setShowDoubtCenter] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
   
   const tasks = Array.isArray(milestone.tasks) ? milestone.tasks : [];
   const completedTasks = tasks.filter((t) => t.status === "completed" || t.status === "done").length;
@@ -20,6 +25,7 @@ const MilestoneCard = ({ milestone, role, reload }) => {
   const progress = totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
   const allDone = totalTasks > 0 && tasks.every((t) => t.status === "completed" || t.status === "done");
   const isCompleted = milestone.status === "completed";
+  const isFacultyRole = ["faculty", "hod", "admin"].includes(role);
 
   const completeWeek = async () => {
     try {
@@ -48,6 +54,16 @@ const MilestoneCard = ({ milestone, role, reload }) => {
 
   return (
     <div className={`vp-milestone-ticket-wrapper ${isCompleted ? "finalized" : ""} ${showDoubtCenter ? "portal-active" : ""}`}>
+      {/* Faculty Milestone Editor Modal */}
+      {showEditModal && (
+        <FacultyMilestoneEditorModal
+          milestone={milestone}
+          projectId={projectId || milestone.projectId}
+          onClose={() => setShowEditModal(false)}
+          onSaved={reload}
+        />
+      )}
+
       {/* MAIN TICKET BODY */}
       <div className="vp-milestone-main-pass">
         <div className="vp-m-card-header">
@@ -63,8 +79,37 @@ const MilestoneCard = ({ milestone, role, reload }) => {
 
         <div className="vp-m-ticket-content">
           <div className="vp-m-title-row">
-            <h4 className="vp-m-ticket-title">{milestone.title}</h4>
+            <div className="vp-m-title-block">
+              <div className="vp-m-tags-cluster">
+                {milestone.isAiGenerated && (
+                  <span className="vp-badge-ai-gen">
+                    <Sparkles size={11} /> AI GENERATED
+                  </span>
+                )}
+                {milestone.facultyModified && (
+                  <span className="vp-badge-faculty-mod">
+                    <Edit3 size={11} /> FACULTY MODIFIED
+                  </span>
+                )}
+                {milestone.dueDate && (
+                  <span className="vp-badge-due-date">
+                    <Calendar size={11} /> Due: {new Date(milestone.dueDate).toLocaleDateString()}
+                  </span>
+                )}
+              </div>
+              <h4 className="vp-m-ticket-title">{milestone.title}</h4>
+            </div>
+
             <div className="vp-m-header-actions">
+              {isFacultyRole && (
+                <button
+                  className="vp-m-faculty-edit-btn"
+                  onClick={() => setShowEditModal(true)}
+                  title="Edit Milestone & Tasks"
+                >
+                  <Edit3 size={14} /> Edit Phase
+                </button>
+              )}
               <div className={`vp-m-boarding-status ${cfg.cls}`}>
                 {cfg.icon} <span>{cfg.label}</span>
               </div>
@@ -84,27 +129,41 @@ const MilestoneCard = ({ milestone, role, reload }) => {
               <div className="standard-view fade-in">
                 <p className="vp-m-ticket-desc">{milestone.description}</p>
 
-                {/* AI Learning Resources */}
-                <div className="vp-m-ai-resources">
-                  <div className="label-small-gold"><Zap size={12} /> AI RECOMMENDED RESOURCES</div>
-                  <div className="resources-grid">
-                    {milestone.youtubeLinks?.map((link, i) => (
-                      <a key={i} href={ensureAbsoluteUrl(link)} target="_blank" rel="noopener noreferrer" className="res-link yt">
-                        🎥 Video Tutorial
-                      </a>
-                    ))}
-                    {milestone.tutorialLinks?.map((link, i) => (
-                      <a key={i} href={ensureAbsoluteUrl(link)} target="_blank" rel="noopener noreferrer" className="res-link tut">
-                        📖 Tech Guide
-                      </a>
-                    ))}
-                    {milestone.documentLinks?.map((link, i) => (
-                      <a key={i} href={ensureAbsoluteUrl(link)} target="_blank" rel="noopener noreferrer" className="res-link doc">
-                        📜 Official Docs
-                      </a>
-                    ))}
+                {/* Milestone Deliverables */}
+                {Array.isArray(milestone.deliverables) && milestone.deliverables.length > 0 && (
+                  <div className="vp-m-deliverables-box">
+                    <span className="vp-m-deliv-label"><CheckSquare size={12} /> DELIVERABLES:</span>
+                    <div className="vp-m-deliv-chips">
+                      {milestone.deliverables.map((deliv, idx) => (
+                        <span key={idx} className="vp-m-deliv-chip">{deliv}</span>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
+
+                {/* AI Learning Resources */}
+                {(milestone.youtubeLinks?.length > 0 || milestone.tutorialLinks?.length > 0 || milestone.documentLinks?.length > 0) && (
+                  <div className="vp-m-ai-resources">
+                    <div className="label-small-gold"><Zap size={12} /> AI RECOMMENDED RESOURCES</div>
+                    <div className="resources-grid">
+                      {milestone.youtubeLinks?.map((link, i) => (
+                        <a key={i} href={ensureAbsoluteUrl(link)} target="_blank" rel="noopener noreferrer" className="res-link yt">
+                          🎥 Video Tutorial
+                        </a>
+                      ))}
+                      {milestone.tutorialLinks?.map((link, i) => (
+                        <a key={i} href={ensureAbsoluteUrl(link)} target="_blank" rel="noopener noreferrer" className="res-link tut">
+                          📖 Tech Guide
+                        </a>
+                      ))}
+                      {milestone.documentLinks?.map((link, i) => (
+                        <a key={i} href={ensureAbsoluteUrl(link)} target="_blank" rel="noopener noreferrer" className="res-link doc">
+                          📜 Official Docs
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Progress Section */}
                 <div className="vp-m-ticket-progress-zone">

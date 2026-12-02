@@ -8,7 +8,12 @@ import { acceptAIHelp } from "../controllers/milestones.controller.js";
 
 import {
   getMyMilestones,
+  getMilestonesByProject,
   generateMilestonesByAI,
+  updateMilestoneByFaculty,
+  createCustomMilestoneByFaculty,
+  deleteMilestoneByFaculty,
+  confirmMilestoneRoadmap,
   completeMilestone,
   raiseMilestoneComplaint,
   resolveComplaint,
@@ -34,6 +39,16 @@ router.use(authenticate);
 router.get("/my", getMyMilestones);
 
 /* ======================================================
+   GET MILESTONES FOR A SPECIFIC PROJECT
+   GET /api/milestones/project/:projectId
+====================================================== */
+router.get(
+  "/project/:projectId",
+  authorizeRoles("student", "faculty", "hod", "admin"),
+  getMilestonesByProject
+);
+
+/* ======================================================
    AI GENERATE WEEKLY MILESTONES + TASKS
    Faculty / HOD / Admin only
    POST /api/milestones/ai-generate
@@ -42,6 +57,46 @@ router.post(
   "/ai-generate",
   authorizeRoles("faculty", "hod", "admin"),
   generateMilestonesByAI
+);
+
+/* ======================================================
+   FACULTY UPDATE MILESTONE
+   PUT /api/milestones/:id
+====================================================== */
+router.put(
+  "/:id",
+  authorizeRoles("faculty", "hod", "admin"),
+  updateMilestoneByFaculty
+);
+
+/* ======================================================
+   FACULTY CREATE CUSTOM MILESTONE
+   POST /api/milestones/project/:projectId/custom
+====================================================== */
+router.post(
+  "/project/:projectId/custom",
+  authorizeRoles("faculty", "hod", "admin"),
+  createCustomMilestoneByFaculty
+);
+
+/* ======================================================
+   FACULTY DELETE SINGLE MILESTONE
+   DELETE /api/milestones/:id
+====================================================== */
+router.delete(
+  "/:id",
+  authorizeRoles("faculty", "hod", "admin"),
+  deleteMilestoneByFaculty
+);
+
+/* ======================================================
+   FACULTY CONFIRM ROADMAP
+   POST /api/milestones/project/:projectId/confirm
+====================================================== */
+router.post(
+  "/project/:projectId/confirm",
+  authorizeRoles("faculty", "hod", "admin"),
+  confirmMilestoneRoadmap
 );
 
 /* ======================================================
@@ -93,8 +148,6 @@ router.patch(
   authorizeRoles("student"),
   reopenComplaint
 );
-
-
 
 router.patch(
   "/complaints/:id/accept-ai",

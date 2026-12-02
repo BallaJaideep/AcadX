@@ -14,6 +14,7 @@ import {
   ExternalLink
 } from "lucide-react";
 import { fileUrl } from "../../utils/fileUrl";
+import Loader from "../../components/common/Loader";
 import "./AuditPages.css";
 
 const FacultyDetails = () => {
@@ -48,12 +49,15 @@ const FacultyDetails = () => {
     }
   };
 
-  if (loading) return (
-    <div className="hod-loader-container">
-      <div className="executive-spinner"></div>
-      <div className="shimmer-text">Compiling Faculty Intelligence Dossier...</div>
-    </div>
-  );
+  if (loading) {
+    return (
+      <Loader
+        type="regular"
+        message="Compiling faculty intelligence dossier..."
+        fullPage
+      />
+    );
+  }
 
   if (error) return (
     <div className="audit-root">

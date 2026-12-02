@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useAuth } from "../../context/AuthContext";
 import api from "../../api/client";
 import { 
   Zap, Download, UserPlus, Info, CheckCircle, 
@@ -7,6 +8,7 @@ import {
 } from "lucide-react";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import Loader from "../../components/common/Loader";
 import "./TechnicalRecordGenerator.css";
 
 const TechnicalRecordGenerator = () => {
@@ -198,6 +200,14 @@ const TechnicalRecordGenerator = () => {
 
   return (
     <div className="trg-wrapper fade-in">
+      {/* AI Technical Record Synthesis Overlay */}
+      {loading && (
+        <Loader
+          type="ai"
+          message="AI is synthesizing your industrial technical specification dossier..."
+          overlay
+        />
+      )}
       
       {/* ─── OBSIDIAN HEADER ─── */}
       <header className="trg-obsidian-header">

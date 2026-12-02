@@ -50,12 +50,11 @@ export const runHealthMonitorJob = async () => {
       newScore = Math.max(0, Math.min(100, newScore));
 
       // Determine nominal status
+      let status = "Healthy";
       if (newScore < 50) {
         status = "Critical";
       } else if (newScore < 80) {
         status = "Warning";
-      } else {
-        status = "Healthy";
       }
 
       // 4. Save the snapshot for the heatmap

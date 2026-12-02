@@ -16,6 +16,8 @@ export const createTask = async (req, res) => {
       dueDate = null,
       priority = "medium",
       assigneeId = null,
+      estimatedHours = 4,
+      complexity = "MEDIUM",
     } = req.body;
 
     if (!projectId || !milestoneId || !title) {
@@ -45,11 +47,18 @@ export const createTask = async (req, res) => {
       milestoneId,
       title,
       description,
-      status: "todo", // ✅ FIXED
+      status: "todo",
       dueDate,
       priority,
       assigneeId,
+      estimatedHours: Number(estimatedHours) || 4,
+      complexity,
     });
+
+    if (req.user?.role !== "student") {
+      milestone.facultyModified = true;
+      await milestone.save();
+    }
 
     return res.status(201).json({
       message: "Task created successfully",
@@ -94,18 +103,12 @@ export const getTasksByMilestone = async (req, res) => {
 };
 
 /* ======================================================
-   UPDATE TASK STATUS (STUDENT)
+   UPDATE TASK (STUDENT / FACULTY)
    PATCH /api/tasks/:id
 ====================================================== */
 export const updateTask = async (req, res) => {
   try {
-    const { status } = req.body;
-
-    if (!["todo", "completed"].includes(status)) {
-      return res.status(400).json({
-        message: "Invalid task status",
-      });
-    }
+    const { status, title, description, estimatedHours, complexity, priority } = req.body;
 
     const task = await Task.findById(req.params.id);
     if (!task) {
@@ -117,17 +120,35 @@ export const updateTask = async (req, res) => {
       return res.status(404).json({ message: "Milestone not found" });
     }
 
-    // 🚫 LOCK TASKS AFTER WEEK COMPLETION
-    if (milestone.status === "completed") {
+    if (milestone.status === "completed" && req.user?.role === "student") {
       return res.status(400).json({
         message: "Cannot modify tasks after milestone completion",
       });
     }
 
-    // 🔥 ATOMIC UPDATE (NO .save())
+    const updates = {};
+    if (status) {
+      if (!["todo", "completed"].includes(status)) {
+        return res.status(400).json({ message: "Invalid task status" });
+      }
+      updates.status = status;
+    }
+
+    // Faculty field edits
+    if (req.user?.role !== "student") {
+      if (title !== undefined) updates.title = title;
+      if (description !== undefined) updates.description = description;
+      if (estimatedHours !== undefined) updates.estimatedHours = Number(estimatedHours);
+      if (complexity !== undefined) updates.complexity = complexity;
+      if (priority !== undefined) updates.priority = priority;
+
+      milestone.facultyModified = true;
+      await milestone.save();
+    }
+
     const updatedTask = await Task.findByIdAndUpdate(
       task._id,
-      { status },
+      updates,
       { new: true }
     );
 
@@ -151,6 +172,12 @@ export const deleteTask = async (req, res) => {
     const task = await Task.findById(req.params.id);
     if (!task) {
       return res.status(404).json({ message: "Task not found" });
+    }
+
+    const milestone = await Milestone.findById(task.milestoneId);
+    if (milestone && req.user?.role !== "student") {
+      milestone.facultyModified = true;
+      await milestone.save();
     }
 
     await task.deleteOne();

@@ -2,6 +2,8 @@
 import MentorRequest from "../models/MentorRequest.model.js";
 import Project from "../models/Project.model.js";
 import User from "../models/user.model.js";
+import AIProjectReview from "../models/AIProjectReview.model.js";
+import { PROJECT_STATUS } from "../constants/projectStatus.js";
 
 const isFacultyLike = (role) => ["faculty", "hod", "admin"].includes(role);
 
@@ -29,6 +31,39 @@ export const createMentorRequest = async (req, res) => {
       return res.status(403).json({ message: "You can only request mentor for your own project" });
     }
 
+    // ── Human-in-the-Loop Guard: AI Review Eligibility ──
+    const eligibleStatuses = [
+      PROJECT_STATUS.SUITABLE_FOR_FACULTY,
+      PROJECT_STATUS.FACULTY_REVIEW,
+      "suitable_for_faculty",
+      "faculty_review",
+    ];
+
+    if (!eligibleStatuses.includes(project.status)) {
+      if ([PROJECT_STATUS.DRAFT, "draft", PROJECT_STATUS.SUBMITTED_TO_AI, PROJECT_STATUS.AI_REVIEWING].includes(project.status)) {
+        return res.status(400).json({
+          message: "Project proposal must be submitted for AI Project Review and verified as suitable before requesting a faculty mentor.",
+        });
+      }
+      if ([PROJECT_STATUS.NEEDS_REVISION, PROJECT_STATUS.INSUFFICIENT_INFORMATION, "needs_revision", "insufficient_information"].includes(project.status)) {
+        return res.status(400).json({
+          message: "Project proposal requires revisions or missing details before it can be submitted to faculty. Please update and resubmit for AI review.",
+        });
+      }
+      return res.status(400).json({
+        message: `Project cannot request a mentor in current status: '${project.status}'.`,
+      });
+    }
+
+    // Strictly verify latest AI review decision
+    const latestReview = await AIProjectReview.findOne({ projectId }).sort({ reviewVersion: -1 });
+    if (!latestReview || latestReview.decision !== "SUITABLE_FOR_FACULTY_REVIEW") {
+      return res.status(400).json({
+        message: `Project proposal must have a SUITABLE_FOR_FACULTY decision from the AI review agent before requesting a faculty mentor (current decision: ${latestReview?.decision || "None"}).`,
+      });
+    }
+
+
     const faculty = await User.findById(requestedFacultyId);
     if (!faculty || !isFacultyLike(faculty.role)) {
       console.log("[createMentorRequest] Invalid faculty:", requestedFacultyId, faculty?.role);
@@ -36,7 +71,6 @@ export const createMentorRequest = async (req, res) => {
     }
 
     // Check if this faculty previously gave a REJECTED_RECREATE decision for this project
-    // If yes — the student has revised and is allowed to re-request the SAME faculty
     const previousRecreateRequest = await MentorRequest.findOne({
       projectId,
       studentId: req.user._id,
@@ -47,7 +81,6 @@ export const createMentorRequest = async (req, res) => {
     const isResubmissionAfterReCreate = !!previousRecreateRequest;
 
     // Only block if project already has a DIFFERENT mentor assigned
-    // (If re-submitting to the same mentor who said REJECTED_RECREATE, skip this check)
     if (
       project.mentorId &&
       project.mentorId.toString() === requestedFacultyId.toString() &&
@@ -56,7 +89,6 @@ export const createMentorRequest = async (req, res) => {
       return res.status(400).json({ message: "This faculty is already the mentor for this project" });
     }
 
-    // If a completely different mentor is already assigned (not the one being requested), block
     if (
       project.mentorId &&
       project.mentorId.toString() !== requestedFacultyId.toString()
@@ -83,10 +115,18 @@ export const createMentorRequest = async (req, res) => {
       requestedFacultyId,
       message: message || "",
       status: "PENDING",
+      aiReviewId: project.latestAiReview || null,
     });
 
+    // Update project status to FACULTY_REVIEW if it was SUITABLE_FOR_FACULTY
+    if (project.status === PROJECT_STATUS.SUITABLE_FOR_FACULTY || project.status === "suitable_for_faculty") {
+      project.status = PROJECT_STATUS.FACULTY_REVIEW;
+      await project.save();
+    }
+
     const populated = await MentorRequest.findById(mentorRequest._id)
-      .populate("projectId", "title")
+      .populate("projectId", "title latestAiReview")
+      .populate("aiReviewId")
       .populate("studentId", "name email semester")
       .populate("requestedFacultyId", "name email role");
 
@@ -105,7 +145,8 @@ export const createMentorRequest = async (req, res) => {
 export const getMyMentorRequests = async (req, res) => {
   try {
     const requests = await MentorRequest.find({ studentId: req.user._id })
-      .populate("projectId", "title")
+      .populate("projectId", "title status latestAiReview")
+      .populate("aiReviewId")
       .populate("requestedFacultyId", "name email department")
       .populate("studentId", "name email semester")
       .sort({ createdAt: -1 })
@@ -128,8 +169,15 @@ export const getIncomingRequestsForFaculty = async (req, res) => {
       requestedFacultyId: req.user._id,
       status: "PENDING",
     })
-      .populate("projectId", "title description domain")
-      .populate("studentId", "name email semester department")
+      .populate({
+        path: "projectId",
+        select: "title description domain problemStatement objective outcome techStack status latestAiReview",
+        populate: {
+          path: "latestAiReview",
+        },
+      })
+      .populate("aiReviewId")
+      .populate("studentId", "name email semester department skills")
       .sort({ createdAt: -1 })
       .lean();
 

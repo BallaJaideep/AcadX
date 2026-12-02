@@ -1,44 +1,3 @@
-// import mongoose from "mongoose";
-
-// const milestoneSchema = new mongoose.Schema(
-//   {
-//     projectId: {
-//       type: mongoose.Schema.Types.ObjectId,
-//       ref: "Project",
-//       required: true,
-//     },
-
-//     title: { type: String, required: true },
-//     description: String,
-
-//     weekNumber: {
-//       type: Number,
-//       required: true,
-//       immutable: true, // 🔒 important
-//     },
-
-//     orderIndex: {
-//       type: Number,
-//       required: true,
-//       immutable: true,
-//     },
-
-//     status: {
-//       type: String,
-//       enum: ["todo", "completed"],
-//       default: "todo",
-//     },
-
-//     completedAt: Date,
-//     completedBy: {
-//       type: mongoose.Schema.Types.ObjectId,
-//       ref: "User",
-//     },
-//   },
-//   { timestamps: true }
-// );
-
-// export default mongoose.model("Milestone", milestoneSchema);
 import mongoose from "mongoose";
 
 const milestoneSchema = new mongoose.Schema(
@@ -75,11 +34,36 @@ const milestoneSchema = new mongoose.Schema(
       default: "todo",
     },
 
+    isAiGenerated: {
+      type: Boolean,
+      default: false,
+    },
+
+    facultyModified: {
+      type: Boolean,
+      default: false,
+    },
+
+    dueDate: {
+      type: Date,
+      default: null,
+    },
+
     completedAt: Date,
 
     completedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
+    },
+
+    deliverables: {
+      type: [String],
+      default: [],
+    },
+
+    phase: {
+      type: String,
+      default: "",
     },
 
     youtubeLinks: {
@@ -106,3 +90,4 @@ const Milestone =
   mongoose.model("Milestone", milestoneSchema);
 
 export default Milestone;
+

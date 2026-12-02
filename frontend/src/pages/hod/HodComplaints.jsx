@@ -11,6 +11,7 @@ import {
   FileText,
   AlertCircle
 } from "lucide-react";
+import Loader from "../../components/common/Loader";
 import "./HodComplaints.css";
 
 const HodComplaints = () => {
@@ -46,6 +47,16 @@ const HodComplaints = () => {
       alert("Resolution transmission failed.");
     }
   };
+
+  if (loading) {
+    return (
+      <Loader
+        type="regular"
+        message="Synchronizing grievance oversight records..."
+        fullPage
+      />
+    );
+  }
 
   return (
     <div className="hod-root">

@@ -1,0 +1,901 @@
+/* ================================================================
+   ACADX — PREMIUM DUAL LOADING SYSTEM
+   1. Normal Loading: "AcadX Institute Motion" (Continuous Architectural Sequence)
+   2. AI Loading: "AcadX Intelligence Core" (Fixed Anchor, Zero Shift)
+   Pure Vanilla CSS • 60fps Hardware Accelerated
+================================================================ */
+
+/* ── Container Roots & Reserving Stable Space ── */
+.acadx-loader-root {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  user-select: none;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  text-align: center;
+}
+
+/* Embedded Container (In-card / section / workspace) */
+.acadx-loader-root:not(.loader-fullpage):not(.loader-overlay) {
+  min-height: 220px;
+  width: 100%;
+  padding: 24px 16px;
+}
+
+/* Fullpage / Viewport Mode */
+.acadx-loader-root.loader-fullpage {
+  min-height: 65vh;
+  width: 100%;
+  padding: 40px 20px;
+}
+
+/* Full-Screen Overlay Mode (For active in-page triggers e.g. AI portfolio / review) */
+.acadx-loader-root.loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  min-height: 100vh;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: loaderOverlayFade 0.25s ease-out forwards;
+}
+
+@keyframes loaderOverlayFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Centered Card Stage Wrapper */
+.acadx-loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+
+/* ================================================================
+   1. NORMAL LOADER — "ACADX INSTITUTE MOTION"
+   Continuous architectural transformation sequence:
+   State 1: Blueprint build & illumination (0.0s – 0.8s)
+   State 2: Digital light sweep Left -> Right (0.8s – 1.5s)
+   State 3: Masked transformation into quadrangle / campanile (1.5s – 2.3s)
+   State 4: Stabilization and seamless infinite loop (2.3s – 3.2s)
+================================================================ */
+
+.institute-motion-stage {
+  position: relative;
+  width: 172px;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+}
+
+.institute-card-frame {
+  position: relative;
+  width: 100%;
+  padding: 16px 16px 13px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1.5px solid rgba(99, 102, 241, 0.18);
+  border-radius: 18px;
+  box-shadow: 0 4px 24px -2px rgba(67, 56, 202, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Ambient Subtle Lighting */
+.inst-ambient-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(99, 102, 241, 0.09) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Viewport for Continuous Architectural Transformations */
+.inst-viewport {
+  position: relative;
+  width: 140px;
+  height: 90px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+}
+
+.inst-facade-container {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.inst-svg-facade {
+  width: 140px;
+  height: 90px;
+  display: block;
+}
+
+/* ── Primary Facade Cycle (Grand Academic Hall) ── */
+.facade-primary {
+  animation: instPrimaryCycle 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes instPrimaryCycle {
+  0% {
+    opacity: 0.25;
+    transform: scale(0.985);
+    filter: blur(1.5px);
+  }
+  25% {
+    /* State 1: Built & illuminated */
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  48% {
+    /* State 2: Light sweep passes across */
+    opacity: 1;
+    transform: scale(1.015);
+    filter: blur(0px);
+  }
+  68% {
+    /* State 3: Transforms into secondary visual */
+    opacity: 0;
+    transform: scale(1.025);
+    filter: blur(2px);
+  }
+  86% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  100% {
+    /* Seamless loop reset */
+    opacity: 0.25;
+    transform: scale(0.985);
+    filter: blur(1.5px);
+  }
+}
+
+/* Blueprint Line Wireframe Tracing (Illuminates in State 1) */
+.inst-wireframe-lines {
+  animation: instWireframePulse 3.2s ease-in-out infinite;
+}
+
+@keyframes instWireframePulse {
+  0%, 100% {
+    opacity: 0.4;
+  }
+  20% {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px rgba(99, 102, 241, 0.6));
+  }
+  45% {
+    opacity: 0.85;
+    filter: none;
+  }
+  70%, 90% {
+    opacity: 0.3;
+  }
+}
+
+/* ── Secondary Facade Cycle (Campus Research Quadrangle & Tower) ── */
+.facade-secondary {
+  animation: instSecondaryCycle 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes instSecondaryCycle {
+  0%, 42% {
+    opacity: 0;
+    transform: scale(0.98);
+    filter: blur(3px);
+  }
+  58% {
+    /* State 3: Revealed over primary */
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  78% {
+    /* State 4: Stabilized */
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  92% {
+    /* Dissolving back to loop origin */
+    opacity: 0.2;
+    transform: scale(0.985);
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+/* ── Digital Light Sweep (Left -> Center -> Right) ── */
+.inst-light-sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50px;
+  pointer-events: none;
+  z-index: 10;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.75) 45%, rgba(99, 102, 241, 0.35) 75%, transparent 100%);
+  animation: instLightSweepMotion 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes instLightSweepMotion {
+  0%, 22% {
+    left: -60px;
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  48% {
+    left: 150px;
+    opacity: 0.85;
+  }
+  52%, 100% {
+    left: 150px;
+    opacity: 0;
+  }
+}
+
+/* Architectural Scanner Beam (Thin vertical tracer) */
+.inst-architectural-beam {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 1.5px;
+  background: linear-gradient(180deg, transparent 0%, #818cf8 40%, #6366f1 70%, transparent 100%);
+  pointer-events: none;
+  z-index: 11;
+  box-shadow: 0 0 6px rgba(99, 102, 241, 0.7);
+  animation: instBeamMotion 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes instBeamMotion {
+  0%, 22% {
+    left: -20px;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  48% {
+    left: 145px;
+    opacity: 1;
+  }
+  52%, 100% {
+    left: 145px;
+    opacity: 0;
+  }
+}
+
+/* Institutional Activity Progress Track */
+.inst-activity-bar {
+  width: 90px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.14);
+  overflow: hidden;
+  position: relative;
+}
+
+.inst-activity-indicator {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 36px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4338ca, #6366f1);
+  animation: instActivitySweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes instActivitySweep {
+  0% { left: -36px; }
+  100% { left: 90px; }
+}
+
+
+/* ================================================================
+   2. AI LOADER — "ACADX INTELLIGENCE CORE"
+   Critical Architecture:
+   - Fixed 180px x 180px stage
+   - Static position anchor (50%, 50%) — NEVER animated
+   - Sub-layer animations: glow, scan arc, orbit, inner ring, particles
+   - Zero vertical shift or bouncing
+================================================================ */
+
+.ai-loader-stage {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* Layer 6: Ambient Glow Pulse */
+.ai-ambient-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.24) 0%, rgba(219, 39, 119, 0.1) 45%, transparent 70%);
+  filter: blur(18px);
+  animation: aiAmbientGlowPulse 4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes aiAmbientGlowPulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+
+/* Layer 5: Intelligence Scanning Arc (360° pure rotation) */
+.ai-scan-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 160px;
+  height: 160px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ai-scan-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform-origin: center center;
+  animation: aiScanArcRotate 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes aiScanArcRotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Layer 3: Outer Broken Orbital Track (Counter-rotation) */
+.ai-orbit-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 160px;
+  height: 160px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ai-orbit-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform-origin: center center;
+  animation: aiOrbitCounterRotate 7.5s linear infinite;
+}
+
+@keyframes aiOrbitCounterRotate {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.orbit-node-glow {
+  filter: drop-shadow(0 0 5px rgba(219, 39, 119, 0.8));
+}
+
+/* Layer 2: Inner Rotating Energy Ring */
+.ai-inner-ring-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 120px;
+  height: 120px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.ai-inner-ring-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform-origin: center center;
+  animation: aiInnerRingSpin 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes aiInnerRingSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Layer 4: Asynchronous Data Particles */
+.ai-particles-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 140px;
+  height: 140px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.ai-particle-orbit {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  transform-origin: center center;
+}
+
+.ai-particle-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  display: block;
+}
+
+.p-dot-1 {
+  background: #db2777;
+  box-shadow: 0 0 6px rgba(219, 39, 119, 0.9);
+}
+.p-dot-2 {
+  background: #7c3aed;
+  box-shadow: 0 0 6px rgba(124, 58, 237, 0.8);
+}
+.p-dot-3 {
+  background: #4338ca;
+  box-shadow: 0 0 6px rgba(67, 56, 202, 0.8);
+}
+.p-dot-4 {
+  background: #6366f1;
+  box-shadow: 0 0 6px rgba(99, 102, 241, 0.8);
+}
+.p-dot-5 {
+  background: #ec4899;
+  box-shadow: 0 0 6px rgba(236, 72, 153, 0.9);
+}
+.p-dot-6 {
+  background: #a855f7;
+  box-shadow: 0 0 6px rgba(168, 85, 247, 0.8);
+}
+
+.p-orbit-1 { animation: aiParticleSpin1 5.2s linear infinite; }
+.p-orbit-2 { animation: aiParticleSpin2 6.8s linear infinite reverse; }
+.p-orbit-3 { animation: aiParticleSpin3 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+.p-orbit-4 { animation: aiParticleSpin4 7.4s linear infinite; }
+.p-orbit-5 { animation: aiParticleSpin5 5.8s cubic-bezier(0.4, 0, 0.2, 1) infinite reverse; }
+.p-orbit-6 { animation: aiParticleSpin6 8.2s linear infinite; }
+
+@keyframes aiParticleSpin1 {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes aiParticleSpin2 {
+  0% { transform: rotate(45deg); }
+  100% { transform: rotate(405deg); }
+}
+@keyframes aiParticleSpin3 {
+  0% { transform: rotate(120deg); }
+  100% { transform: rotate(480deg); }
+}
+@keyframes aiParticleSpin4 {
+  0% { transform: rotate(190deg); }
+  100% { transform: rotate(550deg); }
+}
+@keyframes aiParticleSpin5 {
+  0% { transform: rotate(260deg); }
+  100% { transform: rotate(620deg); }
+}
+@keyframes aiParticleSpin6 {
+  0% { transform: rotate(310deg); }
+  100% { transform: rotate(670deg); }
+}
+
+/* Layer 1 & Critical Positioning Fix: Fixed Center Anchor */
+.ai-core-anchor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  z-index: 10;
+  pointer-events: none;
+  /* MANDATORY: Static anchor, no keyframe transforms on this node */
+}
+
+/* Core Internal Breathing (Scale 1 -> 1.03, strictly centered) */
+.ai-core-pulse {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  transform-origin: center center;
+  animation: aiCoreBreathe 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes aiCoreBreathe {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 10px rgba(124, 58, 237, 0.4));
+  }
+  50% {
+    transform: scale(1.03);
+    filter: drop-shadow(0 0 18px rgba(219, 39, 119, 0.68));
+  }
+}
+
+.ai-core-svg {
+  width: 64px;
+  height: 64px;
+  display: block;
+  overflow: visible;
+}
+
+/* Micro Internal Facet Counter-Rotation */
+.ai-core-internal-spin {
+  transform-origin: 32px 32px;
+  animation: aiCoreFacetSpin 12s linear infinite;
+}
+
+@keyframes aiCoreFacetSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+
+/* ================================================================
+   3. STABLE CONTEXTUAL METADATA BLOCK
+   Ensures text length never impacts loader stage coordinates
+================================================================ */
+
+.acadx-loader-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+  max-width: 440px;
+  min-height: 48px;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+/* AI Intelligence Badge */
+.ai-intelligence-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  background: rgba(124, 58, 237, 0.08);
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  border-radius: 999px;
+}
+
+.ai-badge-pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7c3aed, #db2777);
+  box-shadow: 0 0 6px rgba(219, 39, 119, 0.8);
+  animation: aiBadgePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes aiBadgePulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.6; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+.ai-badge-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #4338ca, #7c3aed, #db2777);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Contextual Message */
+.acadx-loader-text {
+  margin: 0;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.45;
+  transition: color 0.2s ease;
+}
+
+.loader-variant-ai .acadx-loader-text {
+  color: #0f172a;
+}
+
+.loader-variant-regular .acadx-loader-text {
+  color: #475569;
+}
+
+/* High-tech micro activity bar for AI */
+.ai-quantum-track {
+  width: 72px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.12);
+  overflow: hidden;
+  position: relative;
+  margin-top: 2px;
+}
+
+.ai-quantum-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 36px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4338ca, #7c3aed, #db2777);
+  animation: aiQuantumBarSweep 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes aiQuantumBarSweep {
+  0% { left: -36px; }
+  100% { left: 72px; }
+}
+
+
+/* ================================================================
+   4. SIZES SUPPORT
+================================================================ */
+/* Small */
+.acadx-loader-root.size-sm .ai-loader-stage {
+  width: 130px;
+  height: 130px;
+}
+.acadx-loader-root.size-sm .ai-scan-layer,
+.acadx-loader-root.size-sm .ai-orbit-layer {
+  width: 120px;
+  height: 120px;
+}
+.acadx-loader-root.size-sm .ai-inner-ring-layer {
+  width: 90px;
+  height: 90px;
+}
+.acadx-loader-root.size-sm .ai-particles-layer {
+  width: 104px;
+  height: 104px;
+}
+.acadx-loader-root.size-sm .ai-core-anchor {
+  width: 48px;
+  height: 48px;
+}
+.acadx-loader-root.size-sm .ai-core-svg {
+  width: 48px;
+  height: 48px;
+}
+.acadx-loader-root.size-sm .institute-motion-stage {
+  width: 140px;
+}
+.acadx-loader-root.size-sm .institute-viewport {
+  width: 112px;
+  height: 72px;
+}
+.acadx-loader-root.size-sm .inst-svg-facade {
+  width: 112px;
+  height: 72px;
+}
+.acadx-loader-root.size-sm .acadx-loader-text {
+  font-size: 12px;
+}
+
+/* Large */
+.acadx-loader-root.size-lg .ai-loader-stage {
+  width: 210px;
+  height: 210px;
+}
+.acadx-loader-root.size-lg .ai-scan-layer,
+.acadx-loader-root.size-lg .ai-orbit-layer {
+  width: 190px;
+  height: 190px;
+}
+.acadx-loader-root.size-lg .ai-inner-ring-layer {
+  width: 140px;
+  height: 140px;
+}
+.acadx-loader-root.size-lg .ai-particles-layer {
+  width: 160px;
+  height: 160px;
+}
+.acadx-loader-root.size-lg .ai-core-anchor {
+  width: 74px;
+  height: 74px;
+}
+.acadx-loader-root.size-lg .ai-core-svg {
+  width: 74px;
+  height: 74px;
+}
+.acadx-loader-root.size-lg .institute-motion-stage {
+  width: 195px;
+}
+.acadx-loader-root.size-lg .institute-viewport {
+  width: 160px;
+  height: 102px;
+}
+.acadx-loader-root.size-lg .inst-svg-facade {
+  width: 160px;
+  height: 102px;
+}
+.acadx-loader-root.size-lg .acadx-loader-text {
+  font-size: 15.5px;
+}
+
+
+/* ================================================================
+   5. ACCESSIBILITY — PREFERS-REDUCED-MOTION
+================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .ai-scan-svg,
+  .ai-orbit-svg,
+  .ai-inner-ring-svg,
+  .ai-core-pulse,
+  .ai-core-internal-spin,
+  .ai-particle-orbit,
+  .ai-ambient-glow,
+  .ai-badge-pulse-dot,
+  .ai-quantum-bar,
+  .facade-primary,
+  .facade-secondary,
+  .inst-wireframe-lines,
+  .inst-light-sweep,
+  .inst-architectural-beam,
+  .inst-activity-indicator {
+    animation: none !important;
+  }
+
+  .facade-primary {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .facade-secondary,
+  .inst-light-sweep,
+  .inst-architectural-beam {
+    display: none !important;
+  }
+
+  .ai-scan-layer {
+    display: none;
+  }
+
+  .ai-core-pulse {
+    transform: scale(1);
+    filter: drop-shadow(0 0 10px rgba(124, 58, 237, 0.4));
+  }
+}
+
+
+/* ================================================================
+   6. RESPONSIVE DESIGN (1440px -> 390px)
+================================================================ */
+@media (max-width: 768px) {
+  .ai-loader-stage {
+    width: 150px;
+    height: 150px;
+  }
+  .ai-scan-layer,
+  .ai-orbit-layer {
+    width: 136px;
+    height: 136px;
+  }
+  .ai-inner-ring-layer {
+    width: 104px;
+    height: 104px;
+  }
+  .ai-particles-layer {
+    width: 118px;
+    height: 118px;
+  }
+  .ai-core-anchor {
+    width: 54px;
+    height: 54px;
+  }
+  .ai-core-svg {
+    width: 54px;
+    height: 54px;
+  }
+
+  .institute-motion-stage {
+    width: 155px;
+  }
+  .institute-viewport {
+    width: 125px;
+    height: 80px;
+  }
+  .inst-svg-facade {
+    width: 125px;
+    height: 80px;
+  }
+
+  .acadx-loader-text {
+    font-size: 13.5px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .ai-loader-stage {
+    width: 130px;
+    height: 130px;
+  }
+  .ai-scan-layer,
+  .ai-orbit-layer {
+    width: 118px;
+    height: 118px;
+  }
+  .ai-inner-ring-layer {
+    width: 90px;
+    height: 90px;
+  }
+  .ai-particles-layer {
+    width: 102px;
+    height: 102px;
+  }
+  .ai-core-anchor {
+    width: 48px;
+    height: 48px;
+  }
+  .ai-core-svg {
+    width: 48px;
+    height: 48px;
+  }
+
+  .institute-motion-stage {
+    width: 136px;
+  }
+  .institute-viewport {
+    width: 110px;
+    height: 70px;
+  }
+  .inst-svg-facade {
+    width: 110px;
+    height: 70px;
+  }
+
+  .acadx-loader-meta {
+    margin-top: 14px;
+    gap: 6px;
+  }
+
+  .acadx-loader-text {
+    font-size: 13px !important;
+  }
+}

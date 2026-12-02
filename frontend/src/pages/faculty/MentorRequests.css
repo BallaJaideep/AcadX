@@ -162,6 +162,50 @@
   border-color: #ef4444;
 }
 
+/* Category & Stack Pills */
+.exe-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.exe-pill.domain {
+  background: rgba(99, 102, 241, 0.12);
+  color: #4338ca;
+  border: 1px solid rgba(99, 102, 241, 0.25);
+}
+
+.exe-pill.type {
+  background: rgba(236, 72, 153, 0.1);
+  color: #be185d;
+  border: 1px solid rgba(236, 72, 153, 0.25);
+}
+
+.exe-pill.stack {
+  background: rgba(15, 23, 42, 0.06);
+  color: #334155;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+/* Button Enhancements */
+.exe-btn-approve:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+}
+
+.exe-btn-redo:hover:not(:disabled) {
+  background: rgba(245, 158, 11, 0.2) !important;
+  transform: translateY(-2px);
+}
+
+.exe-btn-decline:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.15) !important;
+  transform: translateY(-2px);
+}
+
 /* --- Mobile Responsiveness --- */
 @media (max-width: 768px) {
   .request-item {
@@ -183,11 +227,12 @@
     padding: 14px;
   }
 
-  .request-actions {
+  .request-actions-row {
     flex-direction: column;
   }
 
   .exe-btn {
     width: 100%;
   }
-}
+}
+

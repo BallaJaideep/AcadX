@@ -8,6 +8,7 @@ import {
   AlertTriangle, Lightbulb, Edit3, Filter
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import Loader from "../../components/common/Loader";
 import "./StudentRequests.css";
 
 const PAGE_SIZE = 10;
@@ -261,10 +262,7 @@ const StudentRequests = () => {
         {/* ── CONTENT ── */}
         <div className="sr-content">
           {loading ? (
-            <div className="sr-loader">
-              <div className="sr-spin" />
-              <span>Loading Requests...</span>
-            </div>
+            <Loader type="regular" message="Loading your mentor consultation requests..." />
           ) : requests.length === 0 ? (
             <div className="sr-empty">
               <Search size={64} className="sr-empty-icon" />

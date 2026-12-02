@@ -13,6 +13,7 @@ import {
   Activity
 } from "lucide-react";
 import { fileUrl } from "../../utils/fileUrl";
+import Loader from "../../components/common/Loader";
 import "./DirectoryPages.css";
 
 const FacultyDirectory = () => {
@@ -50,12 +51,15 @@ const FacultyDirectory = () => {
     }
   };
 
-  if (loading) return (
-    <div className="hod-loader-container">
-      <div className="executive-spinner"></div>
-      <div className="shimmer-text">Synchronizing Personnel Registry...</div>
-    </div>
-  );
+  if (loading) {
+    return (
+      <Loader
+        type="regular"
+        message="Synchronizing personnel directory records..."
+        fullPage
+      />
+    );
+  }
 
   if (error) return (
     <div className="registry-root">

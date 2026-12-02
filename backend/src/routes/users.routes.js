@@ -12,9 +12,19 @@ import {
   uploadProfilePhotoController,
   getMyResume,
   getStudentResume, // New
+  getProfile,
+  updateProfile,
 } from "../controllers/users.controller.js";
 
 const router = Router();
+
+/* ======================================================
+   USER PROFILE MANAGEMENT
+   GET /api/users/profile
+   PUT /api/users/profile
+====================================================== */
+router.get("/profile", authenticate, getProfile);
+router.put("/profile", authenticate, updateProfile);
 
 /* ======================================================
    GET FACULTY LIST

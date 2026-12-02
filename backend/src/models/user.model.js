@@ -48,6 +48,11 @@ const userSchema = new mongoose.Schema(
       default: "",
     },
 
+    phone: {
+      type: String,
+      default: "",
+    },
+
     currentLoad: {
       type: Number,
       default: 0,

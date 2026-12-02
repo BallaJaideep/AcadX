@@ -5,6 +5,7 @@ import {
   Search, Filter, FolderOpen, ArrowRight, CheckCircle, 
   Clock, XCircle, RotateCcw, Zap, Target, Activity, Layout
 } from "lucide-react";
+import Loader from "../../components/common/Loader";
 import "./CreateProject.css";
 
 /* ── Status config (Synced with MyProjects) ── */
@@ -26,6 +27,7 @@ const CreateProject = () => {
     techStack: "",
     semester: "1",
     projectType: "mini",
+    description: "",
   });
 
   /* ── Inventory State ── */
@@ -74,6 +76,8 @@ const CreateProject = () => {
         techStack: form.techStack.split(",").map((t) => t.trim()),
         semester: parseInt(form.semester),
         projectType: form.projectType,
+        description: form.description,
+        problemStatement: form.description,
       });
 
       setMsg("Project details generated and registered successfully!");
@@ -88,6 +92,14 @@ const CreateProject = () => {
 
   return (
     <div className="vp-root">
+      {/* AI Project Synthesis Overlay */}
+      {loading && (
+        <Loader
+          type="ai"
+          message="AI is synthesizing your project architecture, objectives & technical specifications..."
+          overlay
+        />
+      )}
       <div className="vp-header-wrapper" style={{ paddingBottom: '0' }}>
         <header className="vp-header-box" style={{ padding: '60px', marginBottom: '40px' }}>
           <div className="vp-hero-badge">
@@ -180,6 +192,18 @@ const CreateProject = () => {
                     <option value="research">Research Thesis</option>
                     <option value="innovation">Innovation Lab</option>
                   </select>
+                </div>
+
+                <div className="vp-input-group" style={{ gridColumn: 'span 2' }}>
+                  <label className="vp-kpi-lbl">Project Idea / Problem Description (Optional)</label>
+                  <textarea
+                    name="description"
+                    className="vp-premium-input"
+                    style={{ minHeight: '90px', padding: '12px 16px', resize: 'vertical' }}
+                    placeholder="Have an idea in mind? Describe what you want to build or solve. Our AI will anchor its architecture, problem statement, and objectives directly on your description."
+                    value={form.description}
+                    onChange={handleChange}
+                  />
                 </div>
               </div>
 

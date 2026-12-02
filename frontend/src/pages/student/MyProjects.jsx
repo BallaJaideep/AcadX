@@ -11,13 +11,24 @@ import {
   Mail, Linkedin, Twitter, Github, ExternalLink, ArrowUpRight,
   XCircle, RotateCcw, AlertTriangle, Clock
 } from "lucide-react";
+import Loader from "../../components/common/Loader";
 import "./MyProjects.css";
 
 /* ── Status config ─────────────────────────────────────────── */
 const STATUS_CFG = {
-  active: { label: "Active", cls: "active", bar: "linear-gradient(90deg, #4F46E5 0%, #7C3AED 100%)" },
-  completed: { label: "Completed", cls: "completed", bar: "#10B981" },
-  pending: { label: "Pending", cls: "pending", bar: "#F59E0B" },
+  draft:                    { label: "Draft",              cls: "pending",   bar: "#94a3b8" },
+  submitted_to_ai:          { label: "Submitted to AI",    cls: "pending",   bar: "#8b5cf6" },
+  ai_reviewing:             { label: "AI Reviewing...",    cls: "pending",   bar: "#8b5cf6" },
+  suitable_for_faculty:     { label: "AI Suitable",        cls: "active",    bar: "#10b981" },
+  needs_revision:           { label: "Revision Required",  cls: "pending",   bar: "#f59e0b" },
+  insufficient_information: { label: "Info Needed",        cls: "pending",   bar: "#a855f7" },
+  faculty_review:           { label: "Faculty Review",     cls: "active",    bar: "#6366f1" },
+  faculty_approved:         { label: "Faculty Approved",   cls: "active",    bar: "#10b981" },
+  faculty_rejected:         { label: "Faculty Declined",   cls: "completed", bar: "#ef4444" },
+  in_progress:              { label: "In Progress",        cls: "active",    bar: "linear-gradient(90deg, #4F46E5 0%, #7C3AED 100%)" },
+  active:                   { label: "Active",             cls: "active",    bar: "linear-gradient(90deg, #4F46E5 0%, #7C3AED 100%)" },
+  completed:                { label: "Completed",          cls: "completed", bar: "#10B981" },
+  pending:                  { label: "Pending",            cls: "pending",   bar: "#F59E0B" },
 };
 
 /* ── Mentor Request Status config ──────────────────────────── */
@@ -172,10 +183,7 @@ const MyProjects = () => {
   const timeGreeting = hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
 
   if (loading) return (
-    <div className="vp-loader">
-      <div className="vp-spin" />
-      <span>Initializing Research Environment...</span>
-    </div>
+    <Loader type="regular" message="Initializing research environment..." fullPage />
   );
 
   return (
@@ -215,10 +223,10 @@ const MyProjects = () => {
                 </h1>
                 <div className="vp-hero-btns">
                   <Link to="/student/create-project" className="vp-btn-vibrant">
-                    <Plus size={18} /> Initiate New Track
+                    <Plus size={15} /> Initiate New Track
                   </Link>
                   <div className="vp-btn-outline">
-                    View Repository <ArrowUpRight size={16} />
+                    View Repository <ArrowUpRight size={14} />
                   </div>
                 </div>
               </div>
@@ -227,7 +235,7 @@ const MyProjects = () => {
             <div className="vp-hero-right">
               <div className="vp-viz-card">
                 <div className="vp-viz-hd">
-                  <MapIcon size={24} color="var(--brand)" />
+                  <MapIcon size={18} color="var(--brand)" />
                   <span className="vp-live-tag">LIVE REGISTRY</span>
                 </div>
                 <div className="vp-viz-body">
@@ -249,10 +257,10 @@ const MyProjects = () => {
 
           <div className="vp-stats-grid">
             {[
-              { icon: <Layout size={20} />, label: "Managed Projects", val: total, color: "#4F46E5" },
-              { icon: <Activity size={20} />, label: "Active Tracks", val: activeCount, color: "#DB2777" },
-              { icon: <CheckCircle size={20} />, label: "Completed", val: doneCount, color: "#10B981" },
-              { icon: <Target size={20} />, label: "Global Impact", val: msDone, color: "#F59E0B" },
+              { icon: <Layout size={16} />, label: "Managed Projects", val: total, color: "#4F46E5" },
+              { icon: <Activity size={16} />, label: "Active Tracks", val: activeCount, color: "#DB2777" },
+              { icon: <CheckCircle size={16} />, label: "Completed", val: doneCount, color: "#10B981" },
+              { icon: <Target size={16} />, label: "Global Impact", val: msDone, color: "#F59E0B" },
             ].map((s, i) => (
               <div key={i} className="vp-stat-tile" style={{ "--item-color": s.color }}>
                 <div className="vp-stat-ico">{s.icon}</div>
@@ -270,23 +278,23 @@ const MyProjects = () => {
         {/* ── SECTION 2: ACTIONS BAR ── */}
         <div className="vp-actions-bar">
           <Link to="/student/create-project" className="vp-action-card">
-            <div className="vp-action-ico"><Plus size={22} /></div>
+            <div className="vp-action-ico"><Plus size={16} /></div>
             <span>New Track</span>
           </Link>
           <Link to="/student/requests" className="vp-action-card">
-            <div className="vp-action-ico"><Users size={22} /></div>
+            <div className="vp-action-ico"><Users size={16} /></div>
             <span>Expert Help</span>
           </Link>
           <Link to="/milestones" className="vp-action-card">
-            <div className="vp-action-ico"><TrendingUp size={22} /></div>
+            <div className="vp-action-ico"><TrendingUp size={16} /></div>
             <span>Analytics</span>
           </Link>
           <Link to="/portfolio" className="vp-action-card">
-            <div className="vp-action-ico"><Trophy size={22} /></div>
+            <div className="vp-action-ico"><Trophy size={16} /></div>
             <span>Portfolio</span>
           </Link>
           <Link to="/student/request-mentor" className="vp-action-card">
-            <div className="vp-action-ico"><Users size={22} /></div>
+            <div className="vp-action-ico"><Users size={16} /></div>
             <span>Request Mentor</span>
           </Link>
         </div>
@@ -429,7 +437,7 @@ const MyProjects = () => {
               <div className="vp-project-grid">
                 {pagedProjects.map(p => {
                   const s = (p.status || "pending").toLowerCase();
-                  const cfg = s === "completed" ? STATUS_CFG.completed : s === "active" ? STATUS_CFG.active : STATUS_CFG.pending;
+                  const cfg = STATUS_CFG[s] || STATUS_CFG.pending;
 
                   return (
                     <div key={p._id} className="vp-proj-card">

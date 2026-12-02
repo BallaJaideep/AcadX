@@ -166,9 +166,14 @@ const RequestMentor = () => {
                         required
                       >
                         <option value="">Select Research Track...</option>
-                        {projects.map((p) => (
-                          <option key={p._id} value={p._id}>{p.title}</option>
-                        ))}
+                        {projects.map((p) => {
+                          const isEligible = (p.status || "").toLowerCase() === "suitable_for_faculty" || (p.status || "").toLowerCase() === "faculty_review";
+                          return (
+                            <option key={p._id} value={p._id}>
+                              {p.title} {isEligible ? "✓ (AI Suitable)" : `· [${(p.status || "draft").toUpperCase()}]`}
+                            </option>
+                          );
+                        })}
                       </select>
                     </div>
                   </div>
@@ -184,12 +189,25 @@ const RequestMentor = () => {
                       >
                         <option value="">Select Expert Advocate...</option>
                         {facultyList.map((f) => (
-                          <option key={f._id} value={f._id}>{f.name}</option>
+                          <option key={f._id} value={f._id}>{f.name} ({f.department || "Faculty"})</option>
                         ))}
                       </select>
                     </div>
                   </div>
                 </div>
+
+                {/* Selected Project AI Status Banner */}
+                {selectedProject && selectedProject.status !== "suitable_for_faculty" && selectedProject.status !== "faculty_review" && (
+                  <div className="vp-alert error" style={{ background: "rgba(245, 158, 11, 0.12)", border: "1px solid rgba(245, 158, 11, 0.35)", color: "#d97706", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <div>
+                      <strong style={{ display: "block", marginBottom: "4px" }}>AI Review Required Before Mentorship</strong>
+                      <span>This project is currently in <strong>{selectedProject.status?.toUpperCase() || "DRAFT"}</strong>. It must be evaluated and deemed suitable by the AI Review Agent first.</span>
+                    </div>
+                    <Link to={`/student/project/${selectedProject._id}`} style={{ padding: "6px 14px", background: "#f59e0b", color: "#ffffff", borderRadius: "8px", textDecoration: "none", fontWeight: "700", fontSize: "0.85rem", whiteSpace: "nowrap" }}>
+                      Open Review
+                    </Link>
+                  </div>
+                )}
 
                 <div className="vp-input-group">
                   <label><MessageSquare size={16} /> Research Abstract</label>
@@ -207,7 +225,11 @@ const RequestMentor = () => {
                     <Info size={18} />
                     <p>Applications are logged to your institutional record. Faculty availability is subject to departmental bandwidth and current research load.</p>
                   </div>
-                  <button type="submit" className="vp-ticket-btn-solid" disabled={saving}>
+                  <button 
+                    type="submit" 
+                    className="vp-ticket-btn-solid" 
+                    disabled={saving || (selectedProject && selectedProject.status !== "suitable_for_faculty" && selectedProject.status !== "faculty_review")}
+                  >
                     {saving ? "Transmitting..." : <><Send size={18} /> Send Formal Request</>}
                   </button>
                 </div>

@@ -1,0 +1,1442 @@
+/* =========================================================
+   ACADX RESUME STUDIO BUILDER — ORIGINAL ACADX DESIGN SYSTEM
+   Palette: Indigo (#4338CA), Purple (#7C3AED), Pink (#DB2777)
+   Clean White Workspace, Spacious Center Editor, True A4 Document Preview
+   ========================================================= */
+
+:root {
+  --accent-indigo: #4338CA;
+  --accent-indigo-deep: #312E81;
+  --accent-purple: #7C3AED;
+  --accent-purple-soft: #8B5CF6;
+  --accent-pink: #DB2777;
+
+  --bg-color: #FFFFFF;
+  --bg-soft: #F8FAFC;
+  --bg-lavender: #F5F3FF;
+  --bg-pink: #FDF2F8;
+
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --text-light: #94A3B8;
+
+  --border: #E2E8F0;
+  --border-purple: rgba(124, 58, 237, 0.20);
+  --border-strong: rgba(124, 58, 237, 0.35);
+
+  --success: #059669;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --info: #0284C7;
+
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.04);
+  --shadow-soft: 0 6px 25px rgba(67, 56, 202, 0.06);
+  --shadow-premium: 0 16px 45px rgba(67, 56, 202, 0.12);
+
+  --hero-gradient: linear-gradient(135deg, #4338CA 0%, #7C3AED 50%, #DB2777 100%);
+  --accent-gradient: linear-gradient(90deg, #4338CA, #7C3AED, #DB2777);
+  --page-gradient: linear-gradient(135deg, #FFFFFF 0%, #F5F3FF 45%, #FDF2F8 90%, #FFFFFF 100%);
+}
+
+/* ── MAIN ROOT CONTAINER ── */
+.rsb-root {
+  min-height: calc(100vh - 64px);
+  background: var(--bg-soft);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  font-family: "Plus Jakarta Sans", "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ── 1. CONTEXTUAL TOPBAR ── */
+.rsb-topbar {
+  height: 64px;
+  background: #FFFFFF;
+  border-bottom: 1.5px solid var(--border);
+  padding: 0 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 64px; /* Directly below global navbar */
+  z-index: 80;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.rsb-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.rsb-btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  color: var(--accent-indigo);
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 0.48rem 0.95rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  font-family: inherit;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+}
+
+.rsb-btn-back:hover {
+  background: var(--bg-lavender);
+  border-color: var(--border-purple);
+  color: var(--accent-purple);
+  transform: translateX(-2px);
+}
+
+.rsb-meta-block {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rsb-title-input {
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 1.05rem;
+  font-weight: 800;
+  padding: 0.35rem 0.65rem;
+  outline: none;
+  transition: all 0.15s;
+  max-width: 260px;
+}
+
+.rsb-title-input:hover,
+.rsb-title-input:focus {
+  background: #FFFFFF;
+  border-color: var(--border-purple);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+}
+
+.rsb-role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent-purple);
+  background: var(--bg-lavender);
+  border: 1px solid var(--border-purple);
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+}
+
+.rsb-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.rsb-save-status {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.rsb-saved-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--success);
+  font-weight: 700;
+}
+
+.rsb-saving-badge {
+  color: var(--warning);
+  font-weight: 700;
+}
+
+.rsb-auto-badge {
+  color: var(--text-muted);
+}
+
+.rsb-ats-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 0.42rem 0.9rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.rsb-ats-pill.high {
+  background: rgba(5, 150, 105, 0.08);
+  color: var(--success);
+  border: 1px solid rgba(5, 150, 105, 0.22);
+}
+
+.rsb-ats-pill.med {
+  background: rgba(217, 119, 6, 0.08);
+  color: var(--warning);
+  border: 1px solid rgba(217, 119, 6, 0.22);
+}
+
+.rsb-ats-pill:hover {
+  transform: scale(1.02);
+}
+
+.rsb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.52rem 1.1rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  font-family: inherit;
+  border: 1.5px solid transparent;
+}
+
+.rsb-btn-save {
+  background: #FFFFFF;
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+.rsb-btn-save:hover {
+  border-color: var(--border-purple);
+  color: var(--accent-purple);
+  background: var(--bg-lavender);
+}
+
+.rsb-btn-primary {
+  background: var(--hero-gradient);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(67, 56, 202, 0.25);
+}
+
+.rsb-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(67, 56, 202, 0.32);
+}
+
+/* ── 2. THREE-PANEL WORKSPACE ── */
+.rsb-workspace-three-panel {
+  display: grid;
+  grid-template-columns: 240px 1fr 580px;
+  height: calc(100vh - 128px);
+  overflow: hidden;
+}
+
+/* ── PANEL 1: LEFT SIDEBAR NAVIGATION ── */
+.rsb-sidebar {
+  background: #FFFFFF;
+  border-right: 1.5px solid var(--border);
+  padding: 1.25rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  overflow-y: auto;
+}
+
+.rsb-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.rsb-group-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  padding: 0 0.65rem 0.35rem;
+}
+
+.rsb-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.62rem 0.85rem;
+  border-radius: 9px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  font-family: inherit;
+  text-align: left;
+}
+
+.rsb-nav-item:hover {
+  background: var(--bg-soft);
+  color: var(--accent-indigo);
+}
+
+.rsb-nav-item.active {
+  background: var(--bg-lavender);
+  border-left: 3px solid var(--accent-purple);
+  color: var(--accent-indigo-deep);
+  font-weight: 800;
+}
+
+.rsb-item-count {
+  margin-left: auto;
+  font-size: 0.74rem;
+  background: var(--bg-soft);
+  color: var(--accent-purple);
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+}
+
+.rsb-score-mini {
+  margin-left: auto;
+  font-size: 0.74rem;
+  background: rgba(5, 150, 105, 0.1);
+  color: var(--success);
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+/* ── PANEL 2: CENTER EDITOR WORKSPACE (SPACIOUS & CLEAN) ── */
+.rsb-center-panel {
+  padding: 2rem 2.5rem;
+  overflow-y: auto;
+  background: var(--bg-soft);
+}
+
+.rsb-section-box {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 2rem 2.25rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.rsb-box-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  border-bottom: 1.5px solid var(--border);
+  padding-bottom: 1.15rem;
+}
+
+.rsb-box-header h3 {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 0.35rem;
+}
+
+.rsb-box-header p {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.rsb-btn-ai-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--bg-lavender);
+  color: var(--accent-purple);
+  border: 1px solid var(--border-purple);
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  font-family: inherit;
+}
+
+.rsb-btn-ai-pill:hover {
+  background: var(--hero-gradient);
+  color: #FFFFFF;
+  border-color: transparent;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+}
+
+/* Form inputs & structure */
+.rsb-form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.rsb-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.rsb-field-group.full-width {
+  grid-column: span 2;
+}
+
+.rsb-field-group label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.rsb-field-group input,
+.rsb-field-group textarea,
+.rsb-overview-card input,
+.rsb-overview-card select {
+  width: 100%;
+  box-sizing: border-box;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 0.68rem 0.9rem;
+  font-size: 0.92rem;
+  color: var(--text-primary);
+  font-family: inherit;
+  transition: all 0.18s ease;
+}
+
+.rsb-field-group input:focus,
+.rsb-field-group textarea:focus,
+.rsb-overview-card input:focus,
+.rsb-overview-card select:focus {
+  border-color: var(--accent-purple);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+}
+
+.rsb-field-group textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* Overview Section */
+.rsb-overview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.rsb-overview-card {
+  background: var(--bg-soft);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.rsb-card-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-indigo);
+}
+
+.rsb-checklist-panel {
+  background: var(--bg-soft);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 1.25rem;
+}
+
+.rsb-checklist-panel h4 {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 0.85rem;
+}
+
+.rsb-checklist-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.rsb-chk-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.55rem 0.85rem;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+}
+
+.rsb-chk-item.ok {
+  color: var(--success);
+  border-color: rgba(5, 150, 105, 0.25);
+}
+
+.rsb-chk-item.warn {
+  color: var(--warning);
+  border-color: rgba(217, 119, 6, 0.25);
+}
+
+/* Card item entries (Education, Exp, Proj, Certs) */
+.rsb-items-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.rsb-card-entry {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  transition: all 0.2s ease;
+}
+
+.rsb-card-entry:hover {
+  border-color: var(--border-purple);
+  box-shadow: 0 6px 20px rgba(67, 56, 202, 0.06);
+}
+
+.rsb-card-entry-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rsb-card-entry-header h4 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.rsb-proj-title-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rsb-verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #78350F;
+  background: #FEF3C7;
+  border: 1px solid #FCD34D;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+}
+
+.rsb-btn-del {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--danger);
+  background: rgba(220, 38, 38, 0.06);
+  border: 1px solid rgba(220, 38, 38, 0.16);
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rsb-btn-del:hover {
+  background: rgba(220, 38, 38, 0.14);
+}
+
+/* Bullet points management */
+.rsb-bullets-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rsb-bullets-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rsb-bullets-header label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.rsb-btn-add-bullet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent-indigo);
+  background: var(--bg-lavender);
+  border: 1px solid var(--border-purple);
+  padding: 0.32rem 0.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rsb-btn-add-bullet:hover {
+  background: #EDE9FE;
+}
+
+.rsb-bullet-line {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.rsb-bullet-line input {
+  flex: 1;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.rsb-bullet-line input:focus {
+  border-color: var(--accent-purple);
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.12);
+}
+
+.rsb-btn-ai-spark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-purple);
+  background: var(--bg-lavender);
+  border: 1px solid var(--border-purple);
+  padding: 0.55rem 0.85rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.rsb-btn-ai-spark:hover {
+  background: var(--hero-gradient);
+  color: #FFFFFF;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+}
+
+.rsb-btn-bullet-del {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.4rem;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.rsb-btn-bullet-del:hover {
+  color: var(--danger);
+  background: rgba(220, 38, 38, 0.08);
+}
+
+/* Skills Tag Cloud & Chips */
+.rsb-skill-cat-block {
+  background: var(--bg-soft);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.rsb-skill-cat-header label {
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-indigo);
+}
+
+.rsb-tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-height: 32px;
+}
+
+.rsb-skill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-purple);
+  color: var(--accent-indigo);
+  padding: 0.32rem 0.75rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+}
+
+.rsb-chip-del {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rsb-chip-del:hover {
+  color: var(--danger);
+}
+
+.rsb-add-skill-row {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.rsb-add-skill-row input {
+  flex: 1;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.rsb-btn-add-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--hero-gradient);
+  border: none;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+/* ATS Diagnostic Review Section */
+.rsb-ats-hero-banner {
+  background: var(--bg-soft);
+  border: 1.5px solid var(--border-purple);
+  border-radius: 16px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.rsb-ats-big-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 1.75rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+.rsb-metric-digit {
+  font-size: 2.2rem;
+  font-weight: 900;
+  background: var(--hero-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.rsb-metric-sub {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.rsb-ats-hero-details h4 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 0.35rem;
+}
+
+.rsb-ats-hero-details p {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.rsb-matrix-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.rsb-matrix-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.95rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.rsb-matrix-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.score-good { color: var(--success); }
+.score-warn { color: var(--warning); }
+.score-bad { color: var(--danger); }
+
+.rsb-progress-track {
+  width: 100%;
+  height: 7px;
+  background: #E2E8F0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.rsb-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.rsb-recom-box {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.rsb-recom-box h4 {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 0.85rem;
+}
+
+.rsb-recom-box ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.rsb-recom-box li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+/* ── PANEL 3: RIGHT LIVE A4 PREVIEW (LARGE & READABLE) ── */
+.rsb-preview-panel {
+  background: #E2E8F0;
+  border-left: 1.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.rsb-preview-toolbar {
+  height: 58px;
+  background: #FFFFFF;
+  border-bottom: 1.5px solid var(--border);
+  padding: 0 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.rsb-template-select-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.rsb-template-select-wrap select {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-purple);
+  border-radius: 8px;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent-indigo);
+  cursor: pointer;
+  outline: none;
+}
+
+.rsb-zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.rsb-btn-zoom {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  padding: 0.35rem 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.rsb-btn-zoom:hover {
+  background: var(--bg-lavender);
+  color: var(--accent-purple);
+}
+
+.rsb-btn-zoom.fit-btn {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.35rem 0.65rem;
+}
+
+.rsb-zoom-text {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  padding: 0 0.45rem;
+  cursor: pointer;
+}
+
+.rsb-preview-viewport {
+  flex: 1;
+  overflow: auto;
+  padding: 2.5rem 1.5rem 5rem;
+  display: flex;
+  justify-content: center;
+}
+
+/* ═════════════════════════════════════════════════════════
+   FOUR DISTINCT ATS-FRIENDLY RESUME TEMPLATES
+   Pure Single-Column A4 Printable Document
+   ═════════════════════════════════════════════════════════ */
+
+/* Base A4 Document Sheet */
+.rsb-a4-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  background: #FFFFFF;
+  color: #111827;
+  padding: 20mm 18mm;
+  box-sizing: border-box;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+  border-radius: 2px;
+  transform-origin: top center;
+  transition: transform 0.12s ease-out;
+  line-height: 1.45;
+  font-size: 9.8pt;
+  margin-bottom: 4rem;
+}
+
+/* Universal Resume Content Styles */
+.rs-section {
+  margin-bottom: 14px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.rs-item-block {
+  margin-bottom: 10px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.rs-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 9.8pt;
+}
+
+.rs-item-row.sub {
+  font-size: 9pt;
+  color: #4B5563;
+  margin-top: 1px;
+}
+
+.rs-item-title {
+  font-weight: 700;
+  color: #111827;
+}
+
+.rs-item-date {
+  font-size: 9pt;
+  color: #4B5563;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rs-bullets-list {
+  margin: 5px 0 0 18px;
+  padding: 0;
+  list-style-type: disc;
+}
+
+.rs-bullets-list li {
+  font-size: 9.2pt;
+  color: #374151;
+  line-height: 1.45;
+  margin-bottom: 3px;
+}
+
+.rs-summary-text {
+  font-size: 9.4pt;
+  color: #374151;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.rs-skill-line {
+  font-size: 9.2pt;
+  color: #374151;
+  margin-bottom: 4px;
+  line-height: 1.45;
+}
+
+.rs-skill-line strong {
+  color: #111827;
+  font-weight: 700;
+}
+
+.rs-cert-item {
+  font-size: 9.2pt;
+  color: #374151;
+  margin-bottom: 4px;
+}
+
+/* ── 1. MODERN PROFESSIONAL TEMPLATE ── */
+.template-modern-professional {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #1F2937;
+}
+
+.template-modern-professional .rs-resume-header {
+  border-bottom: 2px solid var(--accent-indigo);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+.template-modern-professional .rs-name {
+  font-size: 23pt;
+  font-weight: 800;
+  color: #1E1B4B;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+}
+
+.template-modern-professional .rs-contact-line {
+  font-size: 9.2pt;
+  color: #4B5563;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.template-modern-professional .rs-section-title {
+  font-size: 11pt;
+  font-weight: 800;
+  color: var(--accent-indigo);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1.5px solid rgba(67, 56, 202, 0.25);
+  padding-bottom: 3px;
+  margin: 14px 0 8px;
+}
+
+/* ── 2. EXECUTIVE ATS TEMPLATE ── */
+.template-executive-ats {
+  font-family: Georgia, "Times New Roman", Times, serif;
+  color: #0F172A;
+  line-height: 1.5;
+}
+
+.template-executive-ats .rs-resume-header {
+  text-align: center;
+  border-bottom: 1px solid #0F172A;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.template-executive-ats .rs-name {
+  font-size: 21pt;
+  font-weight: 700;
+  color: #0F172A;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin: 0 0 6px;
+}
+
+.template-executive-ats .rs-contact-line {
+  font-size: 9pt;
+  color: #334155;
+  justify-content: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.template-executive-ats .rs-section-title {
+  font-size: 10.5pt;
+  font-weight: 700;
+  color: #0F172A;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid #94A3B8;
+  padding-bottom: 3px;
+  margin: 16px 0 8px;
+  text-align: center;
+}
+
+.template-executive-ats .rs-item-title {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+/* ── 3. GRADUATE ATS TEMPLATE ── */
+.template-graduate-ats {
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  color: #18181B;
+}
+
+.template-graduate-ats .rs-resume-header {
+  margin-bottom: 16px;
+}
+
+.template-graduate-ats .rs-name {
+  font-size: 22pt;
+  font-weight: 800;
+  color: #4C1D95;
+  margin: 0 0 4px;
+}
+
+.template-graduate-ats .rs-contact-line {
+  font-size: 9pt;
+  color: #52525B;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #E4E4E7;
+}
+
+.template-graduate-ats .rs-section-title {
+  font-size: 10.8pt;
+  font-weight: 700;
+  color: #6D28D9;
+  border-left: 4px solid var(--accent-purple);
+  padding-left: 8px;
+  margin: 14px 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.template-graduate-ats .rs-item-block {
+  margin-bottom: 10px;
+  padding-left: 2px;
+}
+
+/* ── 4. SOFTWARE ENGINEER TEMPLATE ── */
+.template-software-engineer {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  color: #111827;
+}
+
+.template-software-engineer .rs-resume-header {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 14px;
+  border-bottom: 2px solid #312E81;
+  padding-bottom: 10px;
+}
+
+.template-software-engineer .rs-name {
+  font-size: 21pt;
+  font-weight: 800;
+  color: #312E81;
+  letter-spacing: -0.01em;
+  margin: 0 0 4px;
+}
+
+.template-software-engineer .rs-contact-line {
+  font-size: 9pt;
+  color: #374151;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.template-software-engineer .rs-section-title {
+  font-size: 10.2pt;
+  font-weight: 800;
+  color: #312E81;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: #F3F4F6;
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin: 12px 0 6px;
+  border-left: 3px solid var(--accent-pink);
+}
+
+.template-software-engineer .rs-item-tech {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 8.5pt;
+  color: var(--accent-indigo);
+  font-weight: 600;
+}
+
+/* ── AI BULLET & SUMMARY COACH PROPOSAL MODALS ── */
+.rsb-bullet-diff-card {
+  background: var(--bg-soft);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.rsb-diff-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.55rem;
+  border-radius: 6px;
+  align-self: flex-start;
+}
+
+.rsb-diff-label.current {
+  background: rgba(219, 39, 119, 0.08);
+  color: var(--accent-pink);
+  border: 1px solid rgba(219, 39, 119, 0.2);
+}
+
+.rsb-diff-label.ai {
+  background: var(--bg-lavender);
+  color: var(--accent-purple);
+  border: 1px solid var(--border-purple);
+}
+
+.rsb-diff-text {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.rsb-diff-text.original {
+  color: var(--text-secondary);
+}
+
+.rsb-diff-text.suggested {
+  color: var(--accent-indigo-deep);
+  font-weight: 600;
+}
+
+.rsb-manual-edit-area {
+  width: 100%;
+  box-sizing: border-box;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-purple);
+  border-radius: 8px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.92rem;
+  color: var(--text-primary);
+  font-family: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.rsb-diff-why-card {
+  background: var(--bg-lavender);
+  border: 1px solid var(--border-purple);
+  border-radius: 12px;
+  padding: 1.15rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.rsb-diff-why-card strong {
+  font-size: 0.78rem;
+  color: var(--accent-indigo);
+  letter-spacing: 0.05em;
+}
+
+.rsb-diff-why-card p {
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* ── HIGH-FIDELITY PRINT & MULTI-PAGE PDF STYLES ── */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide everything on screen */
+  body * {
+    visibility: hidden !important;
+  }
+
+  /* Show ONLY the printable A4 resume */
+  #resume-printable-document,
+  #resume-printable-document * {
+    visibility: visible !important;
+  }
+
+  #resume-printable-document {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 210mm !important;
+    margin: 0 auto !important;
+    padding: 14mm 16mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    transform: none !important;
+  }
+
+  .rs-section,
+  .rs-item-block {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 8mm 6mm;
+  }
+}
+
+/* ── RESPONSIVE BREAKPOINTS ── */
+@media (max-width: 1280px) {
+  .rsb-workspace-three-panel {
+    grid-template-columns: 220px 1fr 500px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .rsb-workspace-three-panel {
+    grid-template-columns: 200px 1fr;
+    height: auto;
+    overflow: visible;
+  }
+
+  .rsb-preview-panel {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .rsb-workspace-three-panel {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+
+  .rsb-sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1.5px solid var(--border);
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .rsb-center-panel {
+    padding: 1.25rem 1rem;
+  }
+
+  .rsb-form-grid-2,
+  .rsb-overview-grid,
+  .rsb-checklist-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rsb-topbar {
+    padding: 0 1rem;
+  }
+
+  .rsb-title-input {
+    max-width: 160px;
+  }
+}

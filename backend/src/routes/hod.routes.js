@@ -8,7 +8,9 @@ import {
   getFacultyDirectory,
   getStudentDirectory,
   deleteFaculty,
-  deleteStudent
+  deleteStudent,
+  getDepartmentAccreditationAnalytics,
+  exportAccreditationReport
 } from "../controllers/hod.controller.js";
 
 const router = Router();
@@ -18,6 +20,10 @@ router.use(authorizeRoles("hod", "admin"));
 
 // HOD Executive Dashboard
 router.get("/dashboard", getHodDashboard);
+
+// Phase 13B: Department Accreditation Analytics & Reports
+router.get("/accreditation-analytics", getDepartmentAccreditationAnalytics);
+router.get("/accreditation-export", exportAccreditationReport);
 
 // Faculty Directory (all faculty in dept)
 router.get("/faculty-directory", getFacultyDirectory);
@@ -34,3 +40,4 @@ router.get("/student/:studentId", getStudentDetails);
 router.delete("/student/:id", deleteStudent);
 
 export default router;
+

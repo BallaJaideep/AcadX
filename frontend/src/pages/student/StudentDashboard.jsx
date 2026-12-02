@@ -339,8 +339,9 @@ import {
   Check, Bell, ThumbsUp, Rocket, Search,
   TrendingUp, Zap, Lightbulb, ChevronRight,
   Clock, History, Layout, Settings, Star, ShieldCheck,
-  XCircle, AlertTriangle, RotateCcw
+  XCircle, AlertTriangle, RotateCcw, FileText
 } from "lucide-react";
+import Loader from "../../components/common/Loader";
 import "./StudentDashboard.css";
 
 /* ── AI Tips pool ──────────────────────────────────────────── */
@@ -572,10 +573,7 @@ const StudentDashboard = () => {
 
   /* ── Loader ── */
   if (loading) return (
-    <div className="sp-loader">
-      <div className="sp-spinner" />
-      <p>Syncing Academic Data…</p>
-    </div>
+    <Loader type="regular" message="Syncing academic data..." fullPage />
   );
 
   /* ================================================================
@@ -585,7 +583,7 @@ const StudentDashboard = () => {
     <div className="sp-page fade-in">
 
       <header className="sp-institutional-header">
-        <div className="sp-header-main" style={{ display: 'flex', gap: '64px', alignItems: 'center' }}>
+        <div className="sp-header-main">
           <div className="sp-header-avatar-wrap">
             {user?.profilePhoto ? (
               <img src={user.profilePhoto} alt={user.name} className="sp-header-avatar-img" />
@@ -641,11 +639,10 @@ const StudentDashboard = () => {
            <div style={{ display: 'flex', gap: '12px' }}>
              {user?.resumePath && (
                <a 
-                 href={fileUrl(user.resumePath)} 
+                 href={user.resumePath} 
                  target="_blank" 
                  rel="noreferrer" 
                  className="sp-premium-office-btn"
-                 style={{ borderColor: '#6366F1', color: '#6366F1' }}
                >
                  <FileText size={18} /> View Resume
                </a>

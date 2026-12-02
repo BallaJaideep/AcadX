@@ -1,9 +1,4 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
-import dotenv from "dotenv";
-
-dotenv.config();
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+import { generateGeminiContent } from "../config/gemini.js";
 
 /* ===== SAFE JSON PARSER ===== */
 const extractJSON = (text) => {
@@ -60,12 +55,8 @@ Return JSON exactly in this format:
 `;
 
   try {
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
-    });
-
-    const result = await model.generateContent(prompt);
-    const parsed = extractJSON(result.response.text());
+    const text = await generateGeminiContent(prompt);
+    const parsed = extractJSON(text);
 
     if (!parsed) throw new Error("Invalid AI JSON");
 

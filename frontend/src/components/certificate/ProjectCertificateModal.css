@@ -1,0 +1,246 @@
+/* ProjectCertificateModal.css */
+
+.cert-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(2, 6, 23, 0.85);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.cert-modal-dialog {
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 860px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+  padding: 24px;
+  position: relative;
+  animation: certFadeIn 0.3s ease-out;
+}
+
+@keyframes certFadeIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.cert-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.cert-modal-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.cert-close-btn {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  transition: color 0.2s;
+}
+
+.cert-close-btn:hover {
+  color: #f8fafc;
+}
+
+/* Certificate Frame */
+.cert-paper {
+  background: #ffffff;
+  color: #0f172a;
+  padding: 40px 48px;
+  border-radius: 12px;
+  border: 8px double #d97706;
+  position: relative;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.cert-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 10rem;
+  font-weight: 900;
+  color: rgba(217, 119, 6, 0.03);
+  pointer-events: none;
+  user-select: none;
+  letter-spacing: 0.1em;
+}
+
+.cert-univ-header {
+  margin-bottom: 20px;
+}
+
+.cert-univ-name {
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #1e293b;
+  text-transform: uppercase;
+  margin: 0 0 4px;
+}
+
+.cert-univ-sub {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #b45309;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cert-main-heading {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #b45309;
+  font-family: Georgia, 'Times New Roman', serif;
+  margin: 16px 0 10px;
+  letter-spacing: 0.04em;
+}
+
+.cert-subtitle {
+  font-size: 0.9rem;
+  color: #475569;
+  margin-bottom: 24px;
+  font-style: italic;
+}
+
+.cert-student-name {
+  font-size: 2rem;
+  font-weight: 900;
+  color: #0f172a;
+  text-decoration: underline;
+  text-decoration-color: #d97706;
+  text-underline-offset: 6px;
+  margin: 10px 0 16px;
+}
+
+.cert-body-text {
+  font-size: 0.95rem;
+  color: #334155;
+  line-height: 1.6;
+  max-width: 650px;
+  margin: 0 auto 24px;
+}
+
+.cert-project-title {
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.cert-grade-badge {
+  display: inline-block;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  font-weight: 800;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  font-size: 0.9rem;
+  margin-bottom: 30px;
+}
+
+.cert-footer-grid {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.cert-sig-block {
+  text-align: center;
+}
+
+.cert-sig-line {
+  width: 160px;
+  height: 1px;
+  background: #64748b;
+  margin: 0 auto 6px;
+}
+
+.cert-sig-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.cert-sig-role {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.cert-serial-tag {
+  font-family: 'Courier New', monospace;
+  font-size: 0.75rem;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+}
+
+/* Modal Action Buttons */
+.cert-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.cert-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.cert-btn-primary {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: white;
+}
+
+.cert-btn-primary:hover {
+  filter: brightness(1.1);
+}
+
+.cert-btn-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.cert-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #f8fafc;
+}

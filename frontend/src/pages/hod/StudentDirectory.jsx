@@ -13,6 +13,7 @@ import {
   Layers
 } from "lucide-react";
 import { fileUrl } from "../../utils/fileUrl";
+import Loader from "../../components/common/Loader";
 import "./DirectoryPages.css";
 
 const StudentDirectory = () => {
@@ -50,12 +51,15 @@ const StudentDirectory = () => {
     }
   };
 
-  if (loading) return (
-    <div className="hod-loader-container">
-      <div className="executive-spinner"></div>
-      <div className="shimmer-text">Compiling Global Student Registry...</div>
-    </div>
-  );
+  if (loading) {
+    return (
+      <Loader
+        type="regular"
+        message="Compiling global student registry records..."
+        fullPage
+      />
+    );
+  }
 
   if (error) return (
     <div className="registry-root">

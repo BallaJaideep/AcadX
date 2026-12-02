@@ -48,11 +48,17 @@ export const registerUser = async (req, res) => {
       token,
       user: {
         id: newUser._id,
+        _id: newUser._id,
         name: newUser.name,
         email: newUser.email,
         role: newUser.role,
         department: newUser.department,
         semester: newUser.semester,
+        registrationNumber: newUser.registrationNumber || "",
+        phone: newUser.phone || "",
+        skills: newUser.skills || [],
+        profilePhoto: newUser.profilePhoto || "",
+        resumePath: newUser.resumePath || "",
       },
     });
   } catch (error) {
@@ -91,11 +97,17 @@ export const loginUser = async (req, res) => {
       token,
       user: {
         id: user._id,
+        _id: user._id,
         name: user.name,
         email: user.email,
         role: user.role,
         department: user.department,
         semester: user.semester,
+        registrationNumber: user.registrationNumber || "",
+        phone: user.phone || "",
+        skills: user.skills || [],
+        profilePhoto: user.profilePhoto || "",
+        resumePath: user.resumePath || "",
       },
     });
   } catch (error) {

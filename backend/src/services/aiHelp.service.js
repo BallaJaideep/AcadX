@@ -1,17 +1,10 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+import { generateGeminiContent } from "../config/gemini.js";
 
 /**
  * Gemini-powered contextual help generator
- * Model: gemini-2.5-flash
  */
 export const generateHelpSuggestions = async (complaintText) => {
   try {
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
-    });
-
     const prompt = `
 You are an expert programming mentor.
 
@@ -38,8 +31,7 @@ Return ONLY valid JSON in this format:
 }
 `;
 
-    const result = await model.generateContent(prompt);
-    const rawText = result.response.text();
+    const rawText = await generateGeminiContent(prompt);
     console.log("🤖 AI Raw Help Text:", rawText);
 
     // 🧼 Extract JSON safely - look for the first { and the last }

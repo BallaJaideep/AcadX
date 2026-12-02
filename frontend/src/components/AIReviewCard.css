@@ -1,0 +1,447 @@
+/* frontend/src/components/AIReviewCard.css */
+
+.air-card {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 16px;
+  overflow: hidden;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  margin-top: 24px;
+  margin-bottom: 24px;
+  transition: all 0.3s ease;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+}
+
+.air-card.suitable_for_faculty_review,
+.air-card.suitable {
+  border-color: rgba(16, 185, 129, 0.35);
+  box-shadow: 0 12px 35px -10px rgba(16, 185, 129, 0.18);
+}
+
+.air-card.needs_revision,
+.air-card.revision {
+  border-color: rgba(245, 158, 11, 0.35);
+  box-shadow: 0 12px 35px -10px rgba(245, 158, 11, 0.15);
+}
+
+.air-card.insufficient_information,
+.air-card.incomplete {
+  border-color: rgba(139, 92, 246, 0.35);
+  box-shadow: 0 12px 35px -10px rgba(139, 92, 246, 0.15);
+}
+
+/* Header */
+.air-header {
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.air-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.air-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #a78bfa;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.air-ver-badge {
+  background: rgba(167, 139, 250, 0.15);
+  color: #c4b5fd;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+}
+
+.air-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.air-badge.suitable {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.air-badge.revision {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.air-badge.incomplete {
+  background: rgba(139, 92, 246, 0.15);
+  color: #a78bfa;
+  border: 1px solid rgba(139, 92, 246, 0.4);
+}
+
+.air-badge.neutral {
+  background: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.air-header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.air-score-gauge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.air-score-ring {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid #10b981;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
+  padding-top: 10px;
+}
+
+.air-score-val {
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+.air-score-max {
+  font-size: 0.65rem;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.air-score-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.air-toggle-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.air-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+/* Tabs */
+.air-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 12px 24px 0 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.air-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.air-tab:hover {
+  color: #e2e8f0;
+}
+
+.air-tab.active {
+  color: #a78bfa;
+  border-bottom-color: #8b5cf6;
+}
+
+/* Tab Content */
+.air-tab-content {
+  padding: 20px 24px;
+}
+
+.air-sub-heading {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+}
+
+.air-feedback-box {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(167, 139, 250, 0.2);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.air-feedback-text {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #e2e8f0;
+  margin: 0;
+}
+
+.air-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+  .air-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.air-list-card {
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.air-list-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.air-list-title.positive {
+  color: #34d399;
+}
+
+.air-list-title.warning {
+  color: #fbbf24;
+}
+
+.air-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #cbd5e1;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.air-list li {
+  margin-bottom: 6px;
+}
+
+.air-empty-txt {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin: 0;
+}
+
+.air-recommendations-box {
+  background: rgba(99, 102, 241, 0.08);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.air-rec-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #e0e7ff;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+/* Rubrics */
+.air-rubric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.air-rubric-item {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.air-rubric-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.air-rubric-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.air-rubric-score {
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.air-rubric-reason {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* Faculty Dossier */
+.air-faculty-dossier {
+  background: rgba(30, 41, 59, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.air-faculty-txt {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #f1f5f9;
+  margin-bottom: 14px;
+}
+
+.air-dossier-meta {
+  display: flex;
+  gap: 20px;
+  font-size: 0.8rem;
+  color: #94a3b8;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 10px;
+}
+
+/* Actions Footer */
+.air-actions-footer {
+  padding: 16px 24px;
+  background: rgba(0, 0, 0, 0.25);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.air-suitable-action-row,
+.air-revision-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.air-success-note,
+.air-warning-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: #e2e8f0;
+}
+
+.air-btn-group {
+  display: flex;
+  gap: 10px;
+}
+
+.air-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.air-btn-primary {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+}
+
+.air-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+}
+
+.air-btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.air-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.air-btn-resubmit {
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+}
+
+.air-btn-resubmit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+}
+
+.air-btn-resubmit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.air-spin {
+  animation: air-spin-anim 1s linear infinite;
+}
+
+@keyframes air-spin-anim {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

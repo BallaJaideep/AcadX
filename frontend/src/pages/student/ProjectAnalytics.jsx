@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { 
   ArrowLeft, Activity, Github, AlertCircle, BarChart2, GitCommit, GitPullRequest, Layout, BrainCircuit, Radar
 } from "lucide-react";
+import Loader from "../../components/common/Loader";
 import "./ProjectAnalytics.css";
 
 const ProjectAnalytics = () => {
@@ -48,10 +49,7 @@ const ProjectAnalytics = () => {
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   
   if (loading) return (
-    <div className="pa-loader">
-      <div className="vp-spin" />
-      <span>Initializing Analytics Engine...</span>
-    </div>
+    <Loader type="regular" message="Initializing analytics engine..." fullPage />
   );
 
   if (error || !project) return (
@@ -208,17 +206,15 @@ const ProjectAnalytics = () => {
                 <div className="pa-empty-state">Connect a repository to view velocity map</div>
               ) : (
                 <div className="pa-heatmap-grid">
-                  {Array.from({ length: 30 }).map((_, i) => {
-                    const count = healthData.snapshots?.[i]?.commitsCount || 0;
+                  {(healthData.snapshots || []).map((snapshot, i) => {
+                    const count = snapshot.commitsCount || 0;
                     const bg = count === 0 ? '#f1f5f9' : count < 3 ? '#86efac' : count < 6 ? '#22c55e' : '#166534';
-                    
-                    const d = new Date();
-                    d.setDate(d.getDate() - (29 - i));
+                    const d = new Date(snapshot.date);
 
                     return (
                       <div key={i} className="pa-heatmap-block" style={{ background: bg }}>
                         <div className="pa-tooltip">
-                          {count} commits on {d.toLocaleDateString()}
+                          {count} commit{count === 1 ? '' : 's'} on {d.toLocaleDateString()}
                         </div>
                       </div>
                     );
@@ -239,18 +235,31 @@ const ProjectAnalytics = () => {
           {/* QUICK STATS */}
           <div className="pa-card pa-stats-card">
             <div className="pa-card-header">
-              <BarChart2 size={22} /> <h2>Recent Activity (24h)</h2>
+              <BarChart2 size={22} /> <h2>Project Engineering Metrics</h2>
             </div>
             <div className="pa-stats-grid">
               <div className="pa-stat-box">
                 <GitCommit size={28} color="#4338ca" />
-                <span className="pa-stat-val">{hasSnapshots && healthData.snapshots[0] ? healthData.snapshots[0].commitsCount : 0}</span>
-                <span className="pa-stat-lab">Commits</span>
+                <span className="pa-stat-val">
+                  {hasSnapshots && healthData.snapshots.length > 0 
+                    ? healthData.snapshots[healthData.snapshots.length - 1].commitsCount 
+                    : 0}
+                </span>
+                <span className="pa-stat-lab">24h Commits</span>
+              </div>
+              <div className="pa-stat-box">
+                <Activity size={28} color="#059669" />
+                <span className="pa-stat-val">
+                  {healthData?.totalCommits ?? (healthData?.snapshots?.reduce((a, s) => a + (s.commitsCount || 0), 0) || 0)}
+                </span>
+                <span className="pa-stat-lab">Total Commits</span>
               </div>
               <div className="pa-stat-box">
                 <GitPullRequest size={28} color="#db2777" />
-                <span className="pa-stat-val">{hasSnapshots && healthData.snapshots[0] ? healthData.snapshots[0].prsOpened : 0}</span>
-                <span className="pa-stat-lab">Pull Requests</span>
+                <span className="pa-stat-val">
+                  {healthData?.activeDays ?? (healthData?.snapshots?.filter(s => (s.commitsCount || 0) > 0).length || 0)}
+                </span>
+                <span className="pa-stat-lab">Active Dev Days</span>
               </div>
             </div>
           </div>

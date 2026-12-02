@@ -16,6 +16,7 @@ import {
   Layers
 } from "lucide-react";
 import { fileUrl } from "../../utils/fileUrl";
+import Loader from "../../components/common/Loader";
 import "./AuditPages.css";
 
 const StudentDetails = () => {
@@ -50,12 +51,15 @@ const StudentDetails = () => {
     }
   };
 
-  if (loading) return (
-    <div className="hod-loader-container">
-      <div className="executive-spinner"></div>
-      <div className="shimmer-text">Synchronizing Student Intelligence Dossier...</div>
-    </div>
-  );
+  if (loading) {
+    return (
+      <Loader
+        type="regular"
+        message="Synchronizing student intelligence dossier..."
+        fullPage
+      />
+    );
+  }
 
   if (error) return (
     <div className="audit-root">

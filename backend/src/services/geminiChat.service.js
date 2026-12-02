@@ -1,22 +1,10 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
-import dotenv from "dotenv";
+import { generateGeminiContent } from "../config/gemini.js";
 
-dotenv.config();
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-
-/* ======================================================
-   GEMINI CHAT HANDLER (CONTROLLED + CONTEXT-AWARE)
-====================================================== */
 export const askGemini = async ({
   systemPrompt,
   context,
   userMessage,
 }) => {
-  const model = genAI.getGenerativeModel({
-    model: "gemini-2.5-flash-lite",
-  });
-
   const prompt = `
 You are an AI Academic Assistant for a university project management platform.
 
@@ -46,10 +34,10 @@ AI RESPONSE:
 `;
 
   try {
-    const result = await model.generateContent(prompt);
-    return result.response.text();
+    return await generateGeminiContent(prompt);
   } catch (error) {
     console.error("❌ Gemini service error:", error);
-    return "I’m having trouble responding right now. Please try again.";
+    return "I'm having trouble responding right now. Please try again.";
   }
 };
+

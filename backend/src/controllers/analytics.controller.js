@@ -49,22 +49,29 @@ export const getProjectHealthStats = async (req, res) => {
   try {
     const { projectId } = req.params;
 
-    const project = await Project.findById(projectId).select("currentHealthScore healthStatus githubUrl");
+    const project = await Project.findById(projectId).select("title startDate createdAt currentHealthScore healthStatus githubUrl");
     if (!project) {
       return res.status(404).json({ message: "Project not found" });
     }
 
-    // Get last 30 snapshots
+    // Get up to 90 snapshots in chronological order
     const snapshots = await ProjectHealthSnapshot.find({ projectId })
-      .sort({ date: -1 })
-      .limit(30);
+      .sort({ date: 1 })
+      .limit(90);
+
+    const totalCommits = snapshots.reduce((acc, s) => acc + (s.commitsCount || 0), 0);
+    const totalPrs = snapshots.reduce((acc, s) => acc + (s.prsOpened || 0), 0);
+    const activeDays = snapshots.filter((s) => (s.commitsCount || 0) > 0).length;
 
     res.status(200).json({
       success: true,
-      currentHealthScore: project.currentHealthScore,
-      healthStatus: project.healthStatus,
+      currentHealthScore: project.currentHealthScore ?? 100,
+      healthStatus: project.healthStatus || "Healthy",
       githubUrl: project.githubUrl,
-      snapshots: snapshots.reverse() // Return chronological order
+      totalCommits,
+      totalPrs,
+      activeDays,
+      snapshots
     });
   } catch (error) {
     console.error("Error fetching project health stats:", error);

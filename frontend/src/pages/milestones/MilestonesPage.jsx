@@ -3,11 +3,13 @@ import api from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 import { 
   ArrowLeft, Map, Hash, Zap, ChevronDown, ChevronRight, 
-  Trash2, Rocket, CheckCircle2, AlertCircle, Info 
+  Trash2, Rocket, CheckCircle2, AlertCircle, Info, Plus, 
+  Sparkles, CheckCheck, PlayCircle 
 } from "lucide-react";
 
 import MilestoneCard from "../../components/milestones/MilestoneCard";
 import GenerateMilestonesButton from "../../components/milestones/GenerateMilestonesButton";
+import CustomMilestoneModal from "../../components/milestones/CustomMilestoneModal";
 
 import "./MilestonesPage.css";
 import { useNavigate } from "react-router-dom";
@@ -18,6 +20,10 @@ const MilestonesPage = () => {
   const [projects, setProjects] = useState([]);
   const [error, setError] = useState("");
   const [expandedProjects, setExpandedProjects] = useState({});
+  const [customModalProject, setCustomModalProject] = useState(null);
+  const [confirmingId, setConfirmingId] = useState(null);
+
+  const isFaculty = user && ["faculty", "hod", "admin"].includes(user.role);
 
   const toggleProject = (projectId) => {
     setExpandedProjects((prev) => ({
@@ -26,7 +32,10 @@ const MilestonesPage = () => {
     }));
   };
 
-  const getProjectStatus = (milestones) => {
+  const getProjectStatus = (milestones, project) => {
+    if (project?.status === "milestones_generated") {
+      return { label: "Review Pending", cls: "review-pending", color: "#8B5CF6" };
+    }
     if (!milestones || milestones.length === 0) {
       return { label: "Not Started", cls: "not-started", color: "#64748b" };
     }
@@ -56,7 +65,15 @@ const MilestonesPage = () => {
     try {
       setError("");
       const res = await api.get("/milestones/my");
-      setProjects(Array.isArray(res.data?.projects) ? res.data.projects : []);
+      const list = Array.isArray(res.data?.projects) ? res.data.projects : [];
+      setProjects(list);
+      
+      // Auto-expand projects that have milestones
+      const initialExpanded = {};
+      list.forEach((p) => {
+        initialExpanded[p.projectId] = true;
+      });
+      setExpandedProjects((prev) => ({ ...initialExpanded, ...prev }));
     } catch (err) {
       console.error("Milestone load error:", err);
       setProjects([]);
@@ -64,8 +81,21 @@ const MilestonesPage = () => {
     }
   };
 
+  const confirmRoadmap = async (projectId) => {
+    if (!window.confirm("Confirm and launch this milestone roadmap into student execution?")) return;
+    try {
+      setConfirmingId(projectId);
+      await api.post(`/milestones/project/${projectId}/confirm`);
+      await loadMilestones();
+    } catch (err) {
+      alert(err?.response?.data?.message || "Failed to confirm roadmap.");
+    } finally {
+      setConfirmingId(null);
+    }
+  };
+
   const deleteMilestones = async (projectId) => {
-    if (!window.confirm("Are you sure you want to reset the project roadmap?")) return;
+    if (!window.confirm("Are you sure you want to reset the project roadmap? All milestones and tasks will be deleted.")) return;
     try {
       await api.delete(`/milestones/project/${projectId}`);
       loadMilestones();
@@ -101,6 +131,15 @@ const MilestonesPage = () => {
 
   return (
     <div className="vp-root">
+      {customModalProject && (
+        <CustomMilestoneModal
+          projectId={customModalProject.projectId}
+          nextWeekNumber={(customModalProject.milestones?.length || 0) + 1}
+          onClose={() => setCustomModalProject(null)}
+          onCreated={loadMilestones}
+        />
+      )}
+
       <div className="vp-container vp-roadmap-container">
         
         {/* ── ROADMAP HEADER (Dark Gemini Format) ── */}
@@ -114,7 +153,7 @@ const MilestonesPage = () => {
             <h1 className="vp-hero-h1">Weekly <span className="vp-hero-name">Milestones.</span></h1>
             <p className="vp-hero-p">
               Institutional tracking of your academic milestones. 
-              Monitor progress, validate deliverables, and secure final approvals.
+              Review AI-generated roadmaps, customize deliverables, and confirm execution plans.
             </p>
           </div>
 
@@ -145,8 +184,9 @@ const MilestonesPage = () => {
             </div>
           ) : (
             projects.map((block) => {
-              const status = getProjectStatus(block.milestones);
+              const status = getProjectStatus(block.milestones, block.project);
               const isExpanded = expandedProjects[block.projectId];
+              const isReviewPending = block.project?.status === "milestones_generated";
 
               return (
                 <div key={block.projectId} className="vp-project-roadmap-card">
@@ -171,20 +211,42 @@ const MilestonesPage = () => {
                         <div className="status-dot" /> {status.label}
                       </div>
 
-                      {user && ["faculty", "hod", "admin"].includes(user.role) && (!block.milestones || block.milestones.length === 0) && (
+                      {isFaculty && (!block.milestones || block.milestones.length === 0) && (
                         <GenerateMilestonesButton
                           projectId={block.projectId}
                           onDone={loadMilestones}
                         />
                       )}
-                      
-                      {user && ["faculty", "hod", "admin"].includes(user.role) && block.milestones?.length > 0 && (
-                        <button 
-                          className="vp-btn-minimal-danger"
-                          onClick={() => deleteMilestones(block.projectId)}
-                        >
-                          <Trash2 size={16} /> Reset Roadmap
-                        </button>
+
+                      {isFaculty && block.milestones?.length > 0 && (
+                        <>
+                          <button
+                            className="vp-btn-secondary-pro"
+                            onClick={() => setCustomModalProject(block)}
+                            title="Add Custom Milestone"
+                          >
+                            <Plus size={15} /> Add Phase
+                          </button>
+
+                          {isReviewPending && (
+                            <button
+                              className="vp-btn-confirm-launch"
+                              onClick={() => confirmRoadmap(block.projectId)}
+                              disabled={confirmingId === block.projectId}
+                            >
+                              <CheckCheck size={16} />
+                              {confirmingId === block.projectId ? "Launching..." : "Confirm & Launch Roadmap"}
+                            </button>
+                          )}
+
+                          <button 
+                            className="vp-btn-minimal-danger"
+                            onClick={() => deleteMilestones(block.projectId)}
+                            title="Reset Roadmap"
+                          >
+                            <Trash2 size={16} /> Reset
+                          </button>
+                        </>
                       )}
 
                       <button className="vp-expand-indicator">
@@ -196,19 +258,37 @@ const MilestonesPage = () => {
                   {/* Milestone Timeline Grid */}
                   {isExpanded && (
                     <div className="vp-milestone-timeline">
+                      {/* Review Pending Banner */}
+                      {isReviewPending && (
+                        <div className="vp-roadmap-review-banner">
+                          <Sparkles size={20} className="banner-sparkle" />
+                          <div className="banner-text">
+                            <strong>
+                              {isFaculty ? "AI Milestone Roadmap Review Pending" : "Roadmap Under Faculty Review"}
+                            </strong>
+                            <p>
+                              {isFaculty
+                                ? "Review the AI-generated weekly phases and tasks above. Edit deliverables, adjust due dates, or add custom milestones as needed. Click 'Confirm & Launch Roadmap' to activate student tracking."
+                                : "Your AI milestone roadmap has been generated and is currently undergoing review by your mentor. Tasks will become actionable once confirmed."}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+
                       {Array.isArray(block.milestones) && block.milestones.length > 0 ? (
                         <div className="vp-milestone-grid">
                           {block.milestones.map((milestone) => (
                             <MilestoneCard
                               key={milestone._id}
                               milestone={milestone}
+                              projectId={block.projectId}
                               role={user?.role}
                               reload={loadMilestones}
                             />
                           ))}
                           
                           {/* Formal Submission Protocol */}
-                          {user && user.role === "student" && (
+                          {user && user.role === "student" && block.project?.status === "in_progress" && (
                              <div className="vp-submission-protocol-card">
                                 <div className="vp-protocol-info">
                                   <div className="vp-label-mini">FORMAL TERMINATION PROTOCOL</div>

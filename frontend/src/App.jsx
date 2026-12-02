@@ -27,10 +27,11 @@ import StudentRequests from "./pages/student/StudentRequests";
 import ProjectDetails from "./pages/student/ProjectDetails";
 import ProjectAnalytics from "./pages/student/ProjectAnalytics";
 import GlobalAnalyticsRedirect from "./pages/student/GlobalAnalyticsRedirect";
-import RaiseHodComplaint from "./pages/student/RaiseHodComplaint";
 import FinalSubmission from "./pages/student/FinalSubmission";
 import TechnicalRecordGenerator from "./pages/student/TechnicalRecordGenerator";
 import EditProject from "./pages/student/EditProject";
+import ResumeStudioDashboard from "./pages/student/ResumeStudioDashboard";
+import ResumeStudioBuilder from "./pages/student/ResumeStudioBuilder";
 
 /* =======================
    FACULTY / HOD PAGES
@@ -45,13 +46,14 @@ import StudentDetails from "./pages/hod/StudentDetails";
 import FacultyDirectory from "./pages/hod/FacultyDirectory";
 import StudentDirectory from "./pages/hod/StudentDirectory";
 import EvaluateSubmission from "./pages/faculty/EvaluateSubmission";
+import FacultyProgressWorkspace from "./pages/faculty/FacultyProgressWorkspace";
 
 /* =======================
    SHARED PAGES
 ======================= */
 import MilestonesPage from "./pages/milestones/MilestonesPage";
-
 import PortfolioPage from "./pages/portfolio/PortfolioPage";
+import ProfilePage from "./pages/profile/ProfilePage";
 
 /* =======================
    GLOBAL COMPONENTS
@@ -170,13 +172,7 @@ const AppRoutes = () => {
 
         <Route
           path="/student/complaint"
-          element={
-            <RoleRoute roles={["student"]}>
-              <AppLayout>
-                <RaiseHodComplaint />
-              </AppLayout>
-            </RoleRoute>
-          }
+          element={<Navigate to="/student/dashboard" replace />}
         />
 
         <Route
@@ -192,6 +188,17 @@ const AppRoutes = () => {
 
         <Route
           path="/student/project/:id"
+          element={
+            <RoleRoute roles={["student", "faculty", "hod", "admin"]}>
+              <AppLayout>
+                <ProjectDetails />
+              </AppLayout>
+            </RoleRoute>
+          }
+        />
+
+        <Route
+          path="/student/projects/:id"
           element={
             <RoleRoute roles={["student", "faculty", "hod", "admin"]}>
               <AppLayout>
@@ -218,6 +225,28 @@ const AppRoutes = () => {
             <RoleRoute roles={["student"]}>
               <AppLayout>
                 <GlobalAnalyticsRedirect />
+              </AppLayout>
+            </RoleRoute>
+          }
+        />
+
+        <Route
+          path="/student/resume-studio"
+          element={
+            <RoleRoute roles={["student"]}>
+              <AppLayout>
+                <ResumeStudioDashboard />
+              </AppLayout>
+            </RoleRoute>
+          }
+        />
+
+        <Route
+          path="/student/resume-studio/builder/:resumeId"
+          element={
+            <RoleRoute roles={["student"]}>
+              <AppLayout>
+                <ResumeStudioBuilder />
               </AppLayout>
             </RoleRoute>
           }
@@ -263,6 +292,17 @@ const AppRoutes = () => {
             <RoleRoute roles={["faculty", "admin"]}>
               <AppLayout>
                 <EvaluateSubmission />
+              </AppLayout>
+            </RoleRoute>
+          }
+        />
+
+        <Route
+          path="/faculty/project/:projectId/progress"
+          element={
+            <RoleRoute roles={["faculty", "hod", "admin"]}>
+              <AppLayout>
+                <FacultyProgressWorkspace />
               </AppLayout>
             </RoleRoute>
           }
@@ -362,6 +402,17 @@ const AppRoutes = () => {
             <AppLayout>
               <PortfolioPage />
             </AppLayout>
+          }
+        />
+
+        <Route
+          path="/profile"
+          element={
+            <RoleRoute roles={["student", "faculty", "hod", "admin"]}>
+              <AppLayout>
+                <ProfilePage />
+              </AppLayout>
+            </RoleRoute>
           }
         />
 

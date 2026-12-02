@@ -92,12 +92,55 @@
 .min-stat .val.healthy { color: #10B981; }
 .min-stat .val.ivory { color: white; }
 
+/* ── WORKSPACE TABS ── */
+.hod-tabs-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 36px;
+  background: rgba(15, 23, 42, 0.04);
+  padding: 6px;
+  border-radius: 16px;
+  width: fit-content;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.hod-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hod-tab-btn:hover {
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.hod-tab-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+}
+
+.hod-tab-btn.active svg {
+  color: #d4af37;
+}
+
 /* ── COMMAND TILES ── */
 .hod-command-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 32px;
   margin-bottom: 48px;
+
 }
 
 .command-tile {

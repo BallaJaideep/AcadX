@@ -38,6 +38,7 @@
 // export default GenerateMilestonesButton;
 import { useState } from "react";
 import api from "../../api/client";
+import Loader from "../common/Loader";
 import "./GenerateMilestonesButton.css";
 
 const GenerateMilestonesButton = ({ projectId, onDone }) => {
@@ -66,12 +67,19 @@ const GenerateMilestonesButton = ({ projectId, onDone }) => {
 
   return (
     <div className="exe-action-container">
+      {loading && (
+        <Loader
+          type="ai"
+          message="AI is synthesizing your weekly milestone roadmap & task breakdown..."
+          overlay
+        />
+      )}
       <button
         onClick={generate}
         disabled={loading}
         className={`exe-btn-ai ${loading ? "is-loading" : ""}`}
       >
-        <span className="btn-icon">{loading ? "⏳" : "✨"}</span>
+        <span className="btn-icon">{loading ? "⚡" : "✨"}</span>
         <span className="btn-text">
           {loading ? "Synthesizing Roadmap..." : "Initialize AI Milestones"}
         </span>

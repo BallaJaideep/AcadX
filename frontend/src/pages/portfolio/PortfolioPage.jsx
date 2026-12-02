@@ -1,27 +1,47 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import api from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 import { fileUrl } from "../../utils/fileUrl";
+import ProjectCertificateModal from "../../components/certificate/ProjectCertificateModal";
+import Loader from "../../components/common/Loader";
 import "./PortfolioPage.css";
-import { 
-  User, Cpu, BookOpen, Database, Award, 
-  MapPin, Star, Sparkles, Hash, ArrowLeft, 
-  Download, ExternalLink, FileText, UploadCloud,
-  CheckCircle2, Briefcase
+import {
+  User,
+  Cpu,
+  BookOpen,
+  Database,
+  Award,
+  MapPin,
+  Star,
+  Sparkles,
+  Hash,
+  ArrowLeft,
+  Download,
+  ExternalLink,
+  FileText,
+  UploadCloud,
+  CheckCircle2,
+  Briefcase,
+  ShieldCheck,
+  Check,
+  TrendingUp,
+  Github,
 } from "lucide-react";
 
 const PortfolioPage = () => {
   const { user, setUser } = useAuth();
   const { studentId } = useParams();
   const navigate = useNavigate();
-  const isViewOnly = !!studentId && (studentId !== user?.id);
+  const isViewOnly = !!studentId && studentId !== user?.id;
 
   const [portfolio, setPortfolio] = useState(null);
   const [targetUser, setTargetUser] = useState(null);
   const [resumePath, setResumePath] = useState("");
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [selectedCert, setSelectedCert] = useState(null);
+  const [certLoading, setCertLoading] = useState(false);
 
   const loadPortfolio = async () => {
     try {
@@ -61,10 +81,23 @@ const PortfolioPage = () => {
       setGenerating(true);
       const res = await api.post("/portfolio/generate");
       setPortfolio(res.data.portfolio);
+      loadPortfolio();
     } catch {
       alert("Portfolio generation failed");
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const openCertificate = async (projectId) => {
+    try {
+      setCertLoading(true);
+      const res = await api.post(`/certificate/generate/${projectId}`);
+      setSelectedCert(res.data.certificate);
+    } catch (err) {
+      alert(err.response?.data?.message || "Failed to load certificate.");
+    } finally {
+      setCertLoading(false);
     }
   };
 
@@ -113,7 +146,6 @@ const PortfolioPage = () => {
       const res = await api.post("/users/me/resume", fd, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      // ✅ Synchronize with global context
       setUser({ ...user, resumePath: res.data.resumePath });
       setResumePath(res.data.resumePath);
       alert("Resume deployed successfully to the Vault.");
@@ -122,15 +154,35 @@ const PortfolioPage = () => {
     }
   };
 
-  if (loading) return (
-    <div className="vp-loader-container">
-      <div className="vp-shimmer-text">Synchronizing Portfolio Records...</div>
-    </div>
-  );
+  if (loading) {
+    return (
+      <Loader
+        type="regular"
+        message="Synchronizing verified portfolio records..."
+        fullPage
+      />
+    );
+  }
 
   return (
     <div className="vp-portfolio-solid-root">
+      {/* AI Synthesis Loading Overlay */}
+      {generating && (
+        <Loader
+          type="ai"
+          message="AI is synthesizing your career portfolio & ATS metrics..."
+          overlay
+        />
+      )}
       
+      {/* Certificate Modal */}
+      {selectedCert && (
+        <ProjectCertificateModal
+          certificate={selectedCert}
+          onClose={() => setSelectedCert(null)}
+        />
+      )}
+
       {/* ── PREMIUM SOLID HERO ── */}
       <div className="vp-solid-hero">
         <button className="vp-solid-back-btn" onClick={() => navigate(-1)}>
@@ -155,35 +207,41 @@ const PortfolioPage = () => {
           </div>
 
           <div className="vp-solid-persona">
-            <div className="vp-solid-badge"><Sparkles size={14} /> {isViewOnly ? "INSTITUTIONAL AUDIT" : "PREMIUM RESEARCHER PROFILE"}</div>
+            <div className="vp-solid-badge">
+              <Sparkles size={14} /> {isViewOnly ? "INSTITUTIONAL AUDIT" : "VERIFIED CAREER PORTFOLIO"}
+            </div>
             <h1 className="vp-solid-name">{targetUser?.name}</h1>
             <div className="vp-solid-meta">
-              <span className="vp-solid-tag"><Database size={16} /> {targetUser?.department}</span>
-              <span className="vp-solid-tag"><Award size={16} /> SEMESTER {targetUser?.semester}</span>
+              <span className="vp-solid-tag">
+                <Database size={16} /> {targetUser?.department}
+              </span>
+              <span className="vp-solid-tag">
+                <Award size={16} /> SEMESTER {targetUser?.semester || "Graduated"}
+              </span>
             </div>
 
             {!isViewOnly && (
               <div className="vp-solid-hero-actions">
-                <button 
-                  onClick={generatePortfolio} 
-                  disabled={generating} 
+                <button
+                  onClick={generatePortfolio}
+                  disabled={generating}
                   className="vp-btn-solid-pink"
                 >
-                  {generating ? "SYNTHESIZING..." : <><Sparkles size={18} /> SYNTHESIZE AI DOSSIER</>}
+                  {generating ? "SYNTHESIZING..." : <><Sparkles size={18} /> SYNTHESIZE AI PORTFOLIO</>}
                 </button>
               </div>
             )}
           </div>
 
           <div className="vp-solid-kpis">
-             <div className="vp-solid-kpi-box">
-               <span className="vp-kpi-val">{portfolio?.projects?.length || 0}</span>
-               <span className="vp-kpi-lab">RESEARCH TRACKS</span>
-             </div>
-             <div className="vp-solid-kpi-box">
-               <span className="vp-kpi-val">{portfolio?.skills?.length || 0}</span>
-               <span className="vp-kpi-lab">CORE SKILLS</span>
-             </div>
+            <div className="vp-solid-kpi-box">
+              <span className="vp-kpi-val">{portfolio?.projects?.length || 0}</span>
+              <span className="vp-kpi-lab">PROJECT TRACKS</span>
+            </div>
+            <div className="vp-solid-kpi-box">
+              <span className="vp-kpi-val">{portfolio?.skills?.length || 0}</span>
+              <span className="vp-kpi-lab">SKILLS INDEXED</span>
+            </div>
           </div>
         </div>
       </div>
@@ -191,11 +249,44 @@ const PortfolioPage = () => {
       {/* ── UNIFIED SOLID DOSSIER SHEET ── */}
       <div className="vp-portfolio-sheet-container">
         <div className="vp-solid-dossier-sheet">
+          
+          {/* SECTION: ATS PLACEMENT READINESS SCORE */}
+          {portfolio?.atsScore !== undefined && (
+            <>
+              <div className="vp-sheet-item vp-ats-card">
+                <div className="vp-ats-hdr">
+                  <div>
+                    <div className="vp-label-mini vp-ats-label">
+                      <TrendingUp size={15} /> ATS PLACEMENT READINESS INDEX
+                    </div>
+                    <span className="vp-ats-sub">
+                      Evaluates keyword density, finished outcomes, and recruiter filter readiness.
+                    </span>
+                  </div>
+                  <div className={`vp-ats-score ${portfolio.atsScore >= 75 ? "good" : "warning"}`}>
+                    {portfolio.atsScore} <span className="vp-ats-denom">/ 100</span>
+                  </div>
+                </div>
+
+                {portfolio.atsFeedback?.length > 0 && (
+                  <div className="vp-ats-feedback-list">
+                    {portfolio.atsFeedback.map((fb, idx) => (
+                      <div key={idx} className="vp-ats-feedback-item">{fb}</div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="vp-sheet-line" />
+            </>
+          )}
+
           {portfolio ? (
             <>
               {/* SECTION: SYNOPSIS */}
               <div className="vp-sheet-item">
-                <div className="vp-label-mini"><FileText size={16} /> PROFESSIONAL SYNOPSIS</div>
+                <div className="vp-label-mini">
+                  <FileText size={16} /> PROFESSIONAL SYNOPSIS
+                </div>
                 <h2 className="vp-solid-tagline">"{portfolio.tagline}"</h2>
                 <p className="vp-solid-about">{portfolio.about}</p>
               </div>
@@ -204,7 +295,9 @@ const PortfolioPage = () => {
 
               {/* SECTION: COMPETENCIES */}
               <div className="vp-sheet-item">
-                <div className="vp-label-mini"><Cpu size={16} /> CORE COMPETENCIES</div>
+                <div className="vp-label-mini">
+                  <Cpu size={16} /> CORE COMPETENCIES & KEYWORDS
+                </div>
                 <div className="vp-solid-skills-grid">
                   {(portfolio.skills || []).map((s) => (
                     <div key={s} className="vp-solid-skill-item">
@@ -217,19 +310,47 @@ const PortfolioPage = () => {
 
               <div className="vp-sheet-line" />
 
-              {/* SECTION: RESEARCH TRACKS */}
+              {/* SECTION: VERIFIED PROJECT TRACKS */}
               <div className="vp-sheet-item">
-                <div className="vp-label-mini"><BookOpen size={16} /> ACADEMIC RESEARCH TRACKS</div>
+                <div className="vp-label-mini">
+                  <BookOpen size={16} /> VERIFIED ACADEMIC PROJECTS & CAPSTONES
+                </div>
                 <div className="vp-solid-projects-grid">
-                  {(portfolio.projects || portfolio.projectsSummary || []).map((p, idx) => (
+                  {(portfolio.projects || []).map((p, idx) => (
                     <div key={p.title || idx} className="vp-solid-project-box">
                       <div className="vp-proj-box-hdr">
-                        <span className="vp-solid-status-tag">{p.status || "Verified"}</span>
-                        <h3>{p.title}</h3>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", marginBottom: 8 }}>
+                          <span className={`vp-solid-status-tag ${p.status === "Completed" ? "completed" : ""}`}>
+                            {p.status}
+                          </span>
+                          {p.finalScore !== null && (
+                            <span style={{ fontSize: "0.8rem", fontWeight: 800, color: "#10b981", background: "rgba(16, 185, 129, 0.15)", padding: "2px 8px", borderRadius: 4 }}>
+                              Grade: {p.finalScore}/100
+                            </span>
+                          )}
+                        </div>
+                        <h3 style={{ margin: "4px 0 6px" }}>{p.title}</h3>
+                        {p.domain && <span style={{ fontSize: "0.75rem", color: "#818cf8" }}>{p.domain}</span>}
                       </div>
-                      <p>{p.aiSummary}</p>
-                      <div className="vp-proj-box-foot">
-                         <Link to="/student" className="vp-solid-link">AUDIT TRACK <ExternalLink size={14} /></Link>
+
+                      <p style={{ margin: "10px 0 14px", fontSize: "0.85rem", color: "#94a3b8" }}>{p.aiSummary}</p>
+
+                      <div className="vp-proj-box-foot" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <Link to={`/student/project/${p._id}`} className="vp-solid-link">
+                          VIEW PROJECT <ExternalLink size={14} />
+                        </Link>
+
+                        {p.canGenerateCertificate && (
+                          <button
+                            type="button"
+                            className="vp-btn-outline-pink"
+                            style={{ padding: "6px 12px", fontSize: "0.75rem" }}
+                            onClick={() => openCertificate(p._id)}
+                            disabled={certLoading}
+                          >
+                            <ShieldCheck size={13} style={{ marginRight: 4 }} /> Certificate
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -240,10 +361,10 @@ const PortfolioPage = () => {
             <div className="vp-sheet-item">
               <div className="vp-vibe-empty-state">
                 <Hash size={48} className="vp-gray-ico" />
-                <h3>REPOSITORY EMPTY</h3>
-                <p>No research records found. Initialize your AI Dossier to begin tracking.</p>
+                <h3>PORTFOLIO EMPTY</h3>
+                <p>No project records found. Initialize your AI Career Portfolio to begin tracking.</p>
                 {!isViewOnly && (
-                  <button onClick={generatePortfolio} className="vp-btn-solid-pink" style={{ marginTop: '24px' }}>
+                  <button onClick={generatePortfolio} className="vp-btn-solid-pink" style={{ marginTop: "24px" }}>
                     INITIALIZE SYNTHESIS
                   </button>
                 )}
@@ -255,11 +376,15 @@ const PortfolioPage = () => {
 
           {/* SECTION: RESUME VAULT */}
           <div className="vp-sheet-item">
-            <div className="vp-label-mini"><Briefcase size={16} /> THE RESUME VAULT</div>
+            <div className="vp-label-mini">
+              <Briefcase size={16} /> THE RESUME VAULT
+            </div>
             <div className="vp-solid-vault-box">
               {!isViewOnly && (
                 <div className="vp-vault-upload-cta">
-                  <div className="vp-vault-orb-vibrant"><UploadCloud size={32} /></div>
+                  <div className="vp-vault-orb-vibrant">
+                    <UploadCloud size={22} />
+                  </div>
                   <div className="vp-vault-cta-txt">
                     <strong>DEPLOY RESUME</strong>
                     <span>PDF ONLY • 5MB LIMIT</span>
@@ -272,11 +397,13 @@ const PortfolioPage = () => {
               )}
 
               {resumePath ? (
-                <div className={`vp-solid-record-box ${isViewOnly ? 'full-span' : ''}`}>
+                <div className={`vp-solid-record-box ${isViewOnly ? "full-span" : ""}`}>
                   <div className="vp-record-info-vibrant">
-                    <div className="vp-pdf-square"><FileText size={24} /></div>
+                    <div className="vp-pdf-square">
+                      <FileText size={20} />
+                    </div>
                     <div className="vp-pdf-titles">
-                      <strong>ACTIVE_DOSSIER.PDF</strong>
+                      <strong>ACTIVE_RESUME.PDF</strong>
                       <span className="vp-verified-tag">VERIFIED ARCHIVE ACTIVE</span>
                     </div>
                   </div>
@@ -291,8 +418,8 @@ const PortfolioPage = () => {
                 </div>
               ) : (
                 <div className="vp-solid-vault-empty">
-                  <FileText size={48} style={{ opacity: 0.1, marginBottom: '16px' }} />
-                  <p>No active dossier found in high-security registry.</p>
+                  <FileText size={48} style={{ opacity: 0.1, marginBottom: "16px" }} />
+                  <p>No active resume uploaded to vault.</p>
                 </div>
               )}
             </div>

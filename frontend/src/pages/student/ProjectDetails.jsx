@@ -1,18 +1,23 @@
 import React, { useEffect, useState } from "react";
-import { useParams, Navigate, useNavigate, Link } from "react-router-dom";
+import { useParams, Navigate, useNavigate, Link, useSearchParams } from "react-router-dom";
 import api from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 import { 
   ArrowLeft, Calendar, User, Shield, BarChart2, 
   CheckCircle, Clock, FileText, ChevronRight,
-  MessageSquare, AlertCircle, Zap, Hash, Info, Lock, Globe, Download, Trash, Activity
+  MessageSquare, AlertCircle, Zap, Hash, Info, Lock, Globe, Download, Trash, Activity, Sparkles, RefreshCw
 } from "lucide-react";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import AIReviewCard from "../../components/AIReviewCard";
+import Loader from "../../components/common/Loader";
+import { submitProjectForReview, getProjectAiReview } from "../../api/projects";
 import "./ProjectDetails.css";
 
 const ProjectDetails = () => {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const shouldFocusReview = searchParams.get("review") === "1";
   const navigate = useNavigate();
   const auth = useAuth();
   
@@ -21,6 +26,9 @@ const ProjectDetails = () => {
   const user = auth ? auth.user : null;
 
   const [project, setProject] = useState(null);
+  const [aiReview, setAiReview] = useState(null);
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+  const [reviewError, setReviewError] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [isExporting, setIsExporting] = useState(false);
@@ -29,39 +37,74 @@ const ProjectDetails = () => {
   const [isSendingMsg, setIsSendingMsg] = useState(false);
 
   useEffect(() => {
-    const loadProject = async () => {
+    const loadProjectAndReview = async () => {
       try {
-        const res = await api.get(`/projects/${id}`);
-        const proj = res.data.project || res.data;
+        // Fetch project and AI review concurrently to cut load time in half
+        const [projRes, reviewData] = await Promise.all([
+          api.get(`/projects/${id}`),
+          getProjectAiReview(id).catch(() => null)
+        ]);
+
+        const proj = projRes.data.project || projRes.data;
         setProject(proj);
+
+        if (reviewData?.review) {
+          setAiReview(reviewData.review);
+        }
       } catch (err) {
         setError(err?.response?.data?.message || "Failed to load project");
       } finally {
         setLoading(false);
       }
     };
-    if (id) loadProject();
+    if (id) loadProjectAndReview();
   }, [id]);
+
+  // Auto-scroll to AI Review section if requested
+  useEffect(() => {
+    if (aiReview && shouldFocusReview) {
+      setTimeout(() => {
+        const el = document.getElementById("ai-review-section");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 350);
+    }
+  }, [aiReview, shouldFocusReview]);
+
+  const handleSubmitForReview = async () => {
+    setIsSubmittingReview(true);
+    setReviewError("");
+    try {
+      const data = await submitProjectForReview(id);
+      setProject(data.project);
+      setAiReview(data.review);
+    } catch (err) {
+      setReviewError(err?.response?.data?.message || "AI review submission failed. Please retry shortly.");
+    } finally {
+      setIsSubmittingReview(false);
+    }
+  };
+
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   
-  if (loading) return (
-    <div className="vp-loader">
-      <div className="vp-spin" />
-      <span style={{ color: 'rgba(255,255,255,0.6)', fontWeight: 800, marginTop: '20px' }}>
-        Authenticating Record...
-      </span>
-    </div>
-  );
+  if (loading) {
+    return (
+      <Loader
+        type="regular"
+        message="Authenticating project record..."
+        fullPage
+      />
+    );
+  }
 
   if (error || !project) return (
     <div className="vp-root vp-error-root">
-      <div className="vp-card vp-error-card">
-        <AlertCircle size={48} color="var(--pk)" />
-        <h2>Registry Error</h2>
-        <p>{error || "Project data missing."}</p>
-        <button onClick={() => navigate(-1)} className="vp-btn-vibrant">
-          <ArrowLeft size={18} /> Return to Registry
+      <div className="vp-error-panel">
+        <AlertCircle size={48} className="vp-error-ico" />
+        <h2>{error || "Project Not Found"}</h2>
+        <p>The system was unable to verify the integrity of this project dossier.</p>
+        <button className="vp-btn-primary" onClick={() => navigate("/student/projects")}>
+          Return to Registry
         </button>
       </div>
     </div>
@@ -181,6 +224,14 @@ const ProjectDetails = () => {
 
   return (
     <div className="vp-root">
+      {/* AI Review Submission Overlay */}
+      {isSubmittingReview && (
+        <Loader
+          type="ai"
+          message="AI is reviewing your project proposal & generating feedback..."
+          overlay
+        />
+      )}
       <div className="vp-container vp-ticket-flow">
         <div className="vp-ticket">
           <div className="vp-ticket-accent" style={{ background: cfg.bar }} />
@@ -205,6 +256,21 @@ const ProjectDetails = () => {
                 <div className={`vp-ticket-status ${cfg.cls}`}>
                   <div className="status-indicator" /> {cfg.label}
                 </div>
+                {user?.role === "student" && user?._id === (project.studentId?._id || project.studentId) && (
+                  <button 
+                    className="vp-btn-download-main" 
+                    style={{ background: "#4f46e5", borderColor: "#6366f1", color: "#ffffff" }}
+                    onClick={() => {
+                      const stepsList = (aiReview?.recommendations || []).concat(aiReview?.suggestedChanges || []);
+                      const stepsText = stepsList.length > 0 ? stepsList.map((s, i) => `${i + 1}. ${s}`).join("\n") : (project.suggestionSteps || "");
+                      const reasonText = (aiReview?.concerns || []).join("; ");
+                      const q = `?suggestions=${encodeURIComponent(stepsText)}&reason=${encodeURIComponent(reasonText)}&source=details`;
+                      navigate(`/student/edit-project/${project._id}${q}`);
+                    }}
+                  >
+                    <FileText size={16} /> Edit Proposal
+                  </button>
+                )}
                 <button className="vp-btn-download-main" onClick={handleDownloadPDF} disabled={isExporting}>
                   <Download size={16} /> {isExporting ? "Generating..." : "Download Report"}
                 </button>
@@ -263,6 +329,44 @@ const ProjectDetails = () => {
                 <p>© {new Date().getFullYear()} ELOR Portal · Industrial Record Verification</p>
               </footer>
             </div>
+
+            {/* ── AI Project Review Action Banner ── */}
+            {!aiReview && ["draft", "needs_revision", "insufficient_information", "pending"].includes((project.status || "").toLowerCase()) && (
+              <div className="vp-ai-review-banner">
+                <div className="vp-ai-banner-content">
+                  <div className="vp-ai-banner-title">
+                    <Sparkles size={20} color="#a78bfa" />
+                    <span>AI Project Review Required</span>
+                  </div>
+                  <p className="vp-ai-banner-desc">
+                    Before requesting a faculty mentor, your proposal must be evaluated by the AcadX AI Project Review Agent for curriculum alignment and technical feasibility.
+                  </p>
+                  {reviewError && <div className="vp-alert error" style={{ marginTop: "12px", background: "rgba(239, 68, 68, 0.15)", border: "1px solid #ef4444", color: "#fca5a5", padding: "8px 12px", borderRadius: "8px" }}>{reviewError}</div>}
+                </div>
+                <button 
+                  type="button" 
+                  className="vp-ai-review-trigger-btn"
+                  onClick={handleSubmitForReview}
+                  disabled={isSubmittingReview}
+                >
+                  <Sparkles size={16} className={isSubmittingReview ? "air-spin" : ""} />
+                  <span>{isSubmittingReview ? "AI Agent Reviewing..." : "Submit for AI Review"}</span>
+                </button>
+              </div>
+            )}
+
+            {/* ── AI Project Review Dossier Card ── */}
+            {aiReview && (
+              <div id="ai-review-section" style={{ scrollMarginTop: "24px" }}>
+                <AIReviewCard
+                  review={aiReview}
+                  project={project}
+                  onResubmit={handleSubmitForReview}
+                  isSubmitting={isSubmittingReview}
+                  isFaculty={["faculty", "hod", "admin"].includes(user?.role)}
+                />
+              </div>
+            )}
 
             <div className="vp-ticket-row">
               <div className="vp-ticket-section large">

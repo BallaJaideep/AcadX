@@ -1,18 +1,25 @@
 import Project from "../models/Project.model.js";
 import MentorRequest from "../models/MentorRequest.model.js";
+import AIProjectReview from "../models/AIProjectReview.model.js";
+import AIProgressReview from "../models/AIProgressReview.model.js";
+import AIEvaluation from "../models/AIEvaluation.model.js";
 import { PROJECT_STATUS } from "../constants/projectStatus.js";
 import { generateProjectDetails } from "../services/aiProject.service.js";
+import { reviewProjectProposal, AIReviewError } from "../services/aiProjectReview.service.js";
+import { evaluateProjectProgress, AIProgressReviewError } from "../services/aiProgressReview.service.js";
+import { evaluateFinalProject, AIEvaluationError } from "../services/aiEvaluation.service.js";
 import PDFDocument from "pdfkit";
 
 // POST /api/projects
 export const createProject = async (req, res) => {
   try {
-    const { domain, techStack, projectType, semester, department: bodyDept } = req.body;
+    const { domain, techStack, projectType, semester, department: bodyDept, description, problemStatement } = req.body;
 
     console.log(`🤖 High-Fidelity AI Generation triggered for studentId: ${req.user._id}`);
     
     // Use department from body or fall back to user profile
     const department = bodyDept || req.user.department || "General Engineering";
+    const initialInput = (problemStatement || description || "").trim();
 
     // 1. Generate core details (Title, Problem, Objective, etc.)
     const aiDetails = await generateProjectDetails({
@@ -20,12 +27,17 @@ export const createProject = async (req, res) => {
       techStack: techStack || [],
       semester: semester || req.user.semester || 1,
       projectType: projectType || "mini",
-      department
+      department,
+      currentProblemStatement: initialInput,
+      description: initialInput,
     });
+
+    const finalProblemStatement = aiDetails.problemStatement || initialInput || "";
 
     const project = await Project.create({
       title: aiDetails.title,
-      problemStatement: aiDetails.problemStatement,
+      description: finalProblemStatement,
+      problemStatement: finalProblemStatement,
       objective: aiDetails.objective,
       outcome: aiDetails.outcome,
       budget: aiDetails.budget,
@@ -107,16 +119,27 @@ export const getProjectById = async (req, res) => {
     const { id } = req.params;
 
     const project = await Project.findById(id)
-      .populate("studentId", "name email role")
-      .populate("mentorId", "name email role")
-      .populate("messages.sender", "name role");
+      .populate("studentId", "name email role department semester")
+      .populate("mentorId", "name email role department")
+      .populate("messages.sender", "name role")
+      .populate("facultyInterventions.facultyId", "name email role department");
 
     if (!project) {
       return res.status(404).json({ message: "Project not found" });
     }
 
-    // For now, we don't block here. Later we can add access rules.
-    return res.json({ project });
+    const projectObj = project.toObject();
+
+    // Security: Filter out confidential faculty notes for student requests
+    if (req.user && req.user.role === "student") {
+      if (Array.isArray(projectObj.facultyInterventions)) {
+        projectObj.facultyInterventions = projectObj.facultyInterventions.filter(
+          (item) => !item.isConfidential
+        );
+      }
+    }
+
+    return res.json({ project: projectObj });
   } catch (error) {
     console.error("GetProjectById error:", error.message);
     return res.status(500).json({ message: "Server error" });
@@ -260,25 +283,32 @@ export const downloadProjectReport = async (req, res) => {
     const textHeight = doc.heightOfString(budgetText, { width: boxWidth - padding * 2 });
     const totalBoxHeight = titleHeight + textHeight + padding * 3;
 
-    // Draw background rect
+    // Check if drawing this box will exceed the page height, and add a page if needed
+    if (doc.y + totalBoxHeight > doc.page.height - 100) {
+      doc.addPage();
+    }
+
+    const boxY = doc.y;
+
+    // Draw background rect and stroke border
     doc
-      .rect(50, doc.y, boxWidth, totalBoxHeight)
-      .fill("#f8fafc")
-      .stroke("#e2e8f0");
+      .rect(50, boxY, boxWidth, totalBoxHeight)
+      .fillAndStroke("#f8fafc", "#e2e8f0");
     
     // Add text inside the box
-    const currentY = doc.y - totalBoxHeight; // Reset Y to top of box for relative positioning if needed, or just use absolute
     doc
       .fillColor("#0f172a")
       .fontSize(12)
-      .text(budgetTitle, 60, currentY + padding, { width: boxWidth - padding * 2 })
+      .text(budgetTitle, 60, boxY + padding, { width: boxWidth - padding * 2 })
       .moveDown(0.5);
     
     doc
       .fillColor("#0f172a")
       .fontSize(10)
-      .text(budgetText, 60, doc.y, { width: boxWidth - padding * 2 })
-      .moveDown(2);
+      .text(budgetText, 60, doc.y, { width: boxWidth - padding * 2 });
+
+    // Set doc.y to the bottom of the box plus some margin
+    doc.y = boxY + totalBoxHeight + 20;
 
     // Footer
     doc
@@ -301,7 +331,7 @@ export const downloadProjectReport = async (req, res) => {
 export const updateProject = async (req, res) => {
   try {
     const { id } = req.params;
-    const { domain, techStack, department, projectType, semester, regenerate } = req.body;
+    const { domain, techStack, department, projectType, semester, regenerate, title, problemStatement, suggestionSteps, description } = req.body;
 
     const project = await Project.findById(id);
     if (!project) return res.status(404).json({ message: "Project not found" });
@@ -315,6 +345,8 @@ export const updateProject = async (req, res) => {
       ? techStack
       : (techStack || "").split(",").map(t => t.trim()).filter(Boolean);
 
+    const effectiveDesc = (problemStatement || description || project.problemStatement || project.description || "").trim();
+
     if (regenerate) {
       // Re-run AI generation with new inputs
       console.log(`🔄 AI Re-generation triggered for project: ${id}`);
@@ -324,12 +356,18 @@ export const updateProject = async (req, res) => {
         semester: semester || project.semester,
         projectType: projectType || project.projectType,
         department: department || project.department,
+        suggestionSteps: suggestionSteps || project.suggestionSteps || "",
+        currentProblemStatement: effectiveDesc,
+        description: effectiveDesc,
       });
 
-      await Project.findByIdAndUpdate(id, {
+      const finalProblem = aiDetails.problemStatement || effectiveDesc;
+
+      const updatedProject = await Project.findByIdAndUpdate(id, {
         $set: {
-          title: aiDetails.title,
-          problemStatement: aiDetails.problemStatement,
+          title: aiDetails.title || title || project.title,
+          problemStatement: finalProblem,
+          description: finalProblem,
           objective: aiDetails.objective,
           outcome: aiDetails.outcome,
           budget: aiDetails.budget,
@@ -338,13 +376,13 @@ export const updateProject = async (req, res) => {
           projectType: projectType || project.projectType,
           semester: semester || project.semester,
           department: department || project.department,
+          suggestionSteps: suggestionSteps !== undefined ? suggestionSteps : (project.suggestionSteps || ""),
         }
-      }, { runValidators: false });
+      }, { new: true, runValidators: false });
 
       console.log(`✅ AI Regenerated project: ${id}`);
 
       // Mark the most recent REJECTED_RECREATE request for this project as regenerated
-      // so the frontend hides the "Modify Project" button
       try {
         await MentorRequest.findOneAndUpdate(
           { projectId: id, status: "REJECTED_RECREATE", projectRegenerated: { $ne: true } },
@@ -353,25 +391,34 @@ export const updateProject = async (req, res) => {
         );
         console.log(`✅ Marked mentor request as projectRegenerated for project: ${id}`);
       } catch (markErr) {
-        // Non-critical — don't block the response
         console.warn(`⚠️ Could not mark request as regenerated: ${markErr.message}`);
       }
 
-      return res.json({ message: "Project regenerated with AI successfully" });
+      return res.json({ message: "Project regenerated with AI successfully", project: updatedProject });
     }
 
-    // Simple field update (no AI)
-    await Project.findByIdAndUpdate(id, {
-      $set: {
-        domain: domain || project.domain,
-        techStack: techArray.length > 0 ? techArray : project.techStack,
-        department: department || project.department,
-        projectType: projectType || project.projectType,
-        semester: semester || project.semester,
-      }
-    }, { runValidators: false });
+    // Direct field update (synchronizing problemStatement, description, suggestionSteps, title)
+    const updateFields = {
+      domain: domain || project.domain,
+      techStack: techArray.length > 0 ? techArray : project.techStack,
+      department: department || project.department,
+      projectType: projectType || project.projectType,
+      semester: semester || project.semester,
+    };
+    if (title !== undefined && title.trim()) updateFields.title = title.trim();
+    
+    const incomingText = problemStatement !== undefined ? problemStatement : (description !== undefined ? description : undefined);
+    if (incomingText !== undefined) {
+      updateFields.problemStatement = incomingText.trim();
+      updateFields.description = incomingText.trim();
+    }
+    if (suggestionSteps !== undefined) updateFields.suggestionSteps = suggestionSteps.trim();
 
-    return res.json({ message: "Project updated successfully" });
+    const updatedProject = await Project.findByIdAndUpdate(id, {
+      $set: updateFields
+    }, { new: true, runValidators: false });
+
+    return res.json({ message: "Project updated successfully", project: updatedProject });
   } catch (error) {
     console.error("updateProject error:", error.message);
     return res.status(500).json({ message: "Server error", error: error.message });
@@ -412,3 +459,530 @@ export const addProjectMessage = async (req, res) => {
     return res.status(500).json({ message: "Failed to send message", error: error.message });
   }
 };
+
+/**
+ * POST /api/projects/:id/submit-for-review
+ * STUDENT submits project for AI Project Review.
+ */
+export const submitProjectForReview = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const studentId = req.user._id;
+
+    const project = await Project.findById(id);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    // Ownership validation
+    if (project.studentId.toString() !== studentId.toString()) {
+      return res.status(403).json({ message: "You can only submit your own project for review" });
+    }
+
+    // Status validation & concurrency lock
+    const allowedStatuses = [
+      PROJECT_STATUS.DRAFT,
+      PROJECT_STATUS.NEEDS_REVISION,
+      PROJECT_STATUS.INSUFFICIENT_INFORMATION,
+      PROJECT_STATUS.FACULTY_REJECTED,
+      PROJECT_STATUS.REJECTED_RECREATE,
+      PROJECT_STATUS.REJECTED,
+      PROJECT_STATUS.SUITABLE_FOR_FACULTY,
+      "draft",
+      "needs_revision",
+      "insufficient_information",
+      "faculty_rejected",
+      "rejected_recreate",
+      "rejected",
+      "suitable_for_faculty",
+    ];
+
+    if (project.status === PROJECT_STATUS.AI_REVIEWING || project.status === PROJECT_STATUS.SUBMITTED_TO_AI) {
+      return res.status(409).json({
+        message: "An AI review is already in progress for this project. Please wait a moment.",
+      });
+    }
+
+    if (!allowedStatuses.includes(project.status)) {
+      return res.status(400).json({
+        message: `Cannot submit project for review from current status: '${project.status}'.`,
+      });
+    }
+
+    const previousStatus = project.status;
+
+    // Set transition status to prevent concurrent double submissions
+    project.status = PROJECT_STATUS.AI_REVIEWING;
+    await project.save();
+
+    try {
+      // Execute AI Project Review Agent workflow
+      const reviewRecord = await reviewProjectProposal(project._id, studentId);
+      const updatedProject = await Project.findById(id).populate("latestAiReview");
+
+      const reviewObj = reviewRecord.toObject ? reviewRecord.toObject() : { ...reviewRecord };
+      if (req.user.role === "student") {
+        delete reviewObj.facultySummary;
+      }
+
+      return res.json({
+        message: "Project proposal evaluated by AI Project Review Agent",
+        project: updatedProject,
+        review: reviewObj,
+      });
+    } catch (aiError) {
+      console.error("❌ AI Review execution error:", aiError.message);
+      // Revert status safely so project is not stuck in AI_REVIEWING
+      await Project.findByIdAndUpdate(id, { status: previousStatus });
+
+      const isRetryable = aiError instanceof AIReviewError ? aiError.isRetryable : true;
+      return res.status(503).json({
+        message: aiError.message || "AI review service is temporarily unavailable. Please retry shortly.",
+        isRetryable,
+      });
+    }
+  } catch (error) {
+    console.error("submitProjectForReview error:", error);
+    return res.status(500).json({ message: "Server error during project review submission" });
+  }
+};
+
+/**
+ * GET /api/projects/:id/ai-review
+ * Retrieves latest AI Project Review for project.
+ */
+export const getProjectAiReview = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = req.user;
+
+    const project = await Project.findById(id);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    // Access authorization: Student owner, or Faculty/HOD/Admin
+    const isOwner = project.studentId.toString() === user._id.toString();
+    const isFacultyOrAdmin = ["faculty", "hod", "admin"].includes(user.role);
+
+    if (!isOwner && !isFacultyOrAdmin) {
+      return res.status(403).json({ message: "Not authorized to view AI reviews for this project" });
+    }
+
+    const review = await AIProjectReview.findOne({ projectId: id }).sort({ reviewVersion: -1 });
+    if (!review) {
+      return res.json({ review: null });
+    }
+
+    const reviewObj = review.toObject ? review.toObject() : { ...review };
+    if (user.role === "student") {
+      delete reviewObj.facultySummary;
+    }
+
+    return res.json({ review: reviewObj });
+  } catch (error) {
+    console.error("getProjectAiReview error:", error);
+    return res.status(500).json({ message: "Server error loading AI review" });
+  }
+};
+
+/**
+ * GET /api/projects/:id/ai-review/history
+ * Retrieves complete chronological review history for project.
+ */
+export const getProjectAiReviewHistory = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = req.user;
+
+    const project = await Project.findById(id);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    const isOwner = project.studentId.toString() === user._id.toString();
+    const isFacultyOrAdmin = ["faculty", "hod", "admin"].includes(user.role);
+
+    if (!isOwner && !isFacultyOrAdmin) {
+      return res.status(403).json({ message: "Not authorized to view review history for this project" });
+    }
+
+    const historyDocs = await AIProjectReview.find({ projectId: id }).sort({ reviewVersion: 1 });
+    const history = historyDocs.map((doc) => {
+      const obj = doc.toObject ? doc.toObject() : { ...doc };
+      if (user.role === "student") {
+        delete obj.facultySummary;
+      }
+      return obj;
+    });
+
+    return res.json({ history });
+  } catch (error) {
+    console.error("getProjectAiReviewHistory error:", error);
+    return res.status(500).json({ message: "Server error loading AI review history" });
+  }
+};
+
+/**
+ * POST /api/projects/:id/progress-review
+ * Requests an on-demand AI Progress Monitoring assessment.
+ */
+export const requestProgressReview = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = req.user;
+    const { forceRefresh = false, _mockGeminiError, _mockGeminiTimeout } = req.body || {};
+
+    const project = await Project.findById(id);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    // Role check:
+    // Student can only request for own project
+    // Faculty can only request for assigned project (or HOD/Admin)
+    const isOwner = project.studentId.toString() === user._id.toString();
+    const isAssignedMentor =
+      project.mentorId && project.mentorId.toString() === user._id.toString();
+    const isElevated = ["hod", "admin"].includes(user.role);
+
+    if (user.role === "student" && !isOwner) {
+      return res.status(403).json({ message: "You can only request progress monitoring for your own project" });
+    }
+
+    if (user.role === "faculty" && !isAssignedMentor && !isElevated) {
+      return res.status(403).json({ message: "You are not the assigned mentor for this project" });
+    }
+
+    const review = await evaluateProjectProgress(id, {
+      forceRefresh,
+      _mockGeminiError,
+      _mockGeminiTimeout,
+    });
+
+    return res.json({
+      message: "AI Progress Review evaluated successfully",
+      review,
+    });
+  } catch (error) {
+    if (error instanceof AIProgressReviewError) {
+      const statusMap = {
+        PROJECT_NOT_FOUND: 404,
+        PROJECT_NOT_ACTIVE: 400,
+        GEMINI_CONFIG_ERROR: 500,
+        GEMINI_API_FAILURE: 502,
+        MALFORMED_AI_OUTPUT: 502,
+        INVALID_SCHEMA: 502,
+        DB_PERSISTENCE_ERROR: 500,
+      };
+      const statusCode = statusMap[error.code] || 500;
+      return res.status(statusCode).json({
+        message: error.message,
+        code: error.code,
+        isRetryable: error.isRetryable,
+      });
+    }
+
+    console.error("❌ requestProgressReview unexpected error:", error);
+    return res.status(500).json({ message: "Internal server error during progress review" });
+  }
+};
+
+/**
+ * GET /api/projects/:id/progress-review
+ * Retrieves latest AI Progress Review for project.
+ */
+export const getLatestProgressReview = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = req.user;
+
+    const project = await Project.findById(id);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    const isOwner = project.studentId.toString() === user._id.toString();
+    const isAssignedMentor =
+      project.mentorId && project.mentorId.toString() === user._id.toString();
+    const isElevated = ["hod", "admin"].includes(user.role);
+
+    if (user.role === "student" && !isOwner) {
+      return res.status(403).json({ message: "You can only view progress reviews for your own project" });
+    }
+
+    if (user.role === "faculty" && !isAssignedMentor && !isElevated) {
+      return res.status(403).json({ message: "You are not the assigned mentor for this project" });
+    }
+
+    const review = await AIProgressReview.findOne({ projectId: id }).sort({ reviewVersion: -1 });
+    if (!review) {
+      return res.json({ review: null });
+    }
+
+    return res.json({ review });
+  } catch (error) {
+    console.error("getLatestProgressReview error:", error);
+    return res.status(500).json({ message: "Server error loading progress review" });
+  }
+};
+
+/**
+ * GET /api/projects/:id/progress-review/history
+ * Retrieves all chronological AI Progress Reviews for project.
+ */
+export const getProgressReviewHistory = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = req.user;
+
+    const project = await Project.findById(id);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    const isOwner = project.studentId.toString() === user._id.toString();
+    const isAssignedMentor =
+      project.mentorId && project.mentorId.toString() === user._id.toString();
+    const isElevated = ["hod", "admin"].includes(user.role);
+
+    if (user.role === "student" && !isOwner) {
+      return res.status(403).json({ message: "You can only view progress review history for your own project" });
+    }
+
+    if (user.role === "faculty" && !isAssignedMentor && !isElevated) {
+      return res.status(403).json({ message: "You are not the assigned mentor for this project" });
+    }
+
+    const history = await AIProgressReview.find({ projectId: id }).sort({ reviewVersion: 1 });
+
+    return res.json({ history });
+  } catch (error) {
+    console.error("getProgressReviewHistory error:", error);
+    return res.status(500).json({ message: "Server error loading progress review history" });
+  }
+};
+
+/**
+ * POST /api/projects/:id/interventions
+ * Faculty/Mentor records official intervention, guidance, or blocker acknowledgement.
+ */
+export const addFacultyIntervention = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = req.user;
+    const { type, message, actionRequired, blockerRef, isConfidential } = req.body;
+
+    if (!message || !message.trim()) {
+      return res.status(400).json({ message: "Intervention message is required." });
+    }
+
+    const project = await Project.findById(id);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    const isAssignedMentor =
+      project.mentorId && project.mentorId.toString() === user._id.toString();
+    const isElevated = ["hod", "admin"].includes(user.role);
+
+    if (!isAssignedMentor && !isElevated) {
+      return res.status(403).json({
+        message: "You are not authorized to record interventions for this project.",
+      });
+    }
+
+    const intervention = {
+      facultyId: user._id,
+      type: ["COMMENT", "CORRECTIVE_ACTION", "ACKNOWLEDGE_BLOCKER"].includes(type)
+        ? type
+        : "COMMENT",
+      message: message.trim(),
+      actionRequired: actionRequired ? actionRequired.trim() : "",
+      blockerRef: blockerRef ? blockerRef.trim() : "",
+      isConfidential: Boolean(isConfidential),
+      createdAt: new Date(),
+    };
+
+    project.facultyInterventions = project.facultyInterventions || [];
+    project.facultyInterventions.push(intervention);
+    await project.save();
+
+    await project.populate("facultyInterventions.facultyId", "name email role department");
+
+    return res.status(201).json({
+      message: "Faculty intervention recorded successfully",
+      interventions: project.facultyInterventions,
+    });
+  } catch (error) {
+    console.error("addFacultyIntervention error:", error);
+    return res.status(500).json({
+      message: "Server error recording intervention",
+      error: error.message,
+    });
+  }
+};
+
+/**
+ * POST /api/projects/:id/final-evaluation
+ * Requests an AI Final Project Evaluation dossier based on all evidence.
+ */
+export const requestFinalEvaluation = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = req.user;
+    const { forceRefresh = false, _mockGeminiError, _mockGeminiTimeout } = req.body || {};
+
+    const project = await Project.findById(id);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    const isOwner = project.studentId.toString() === user._id.toString();
+    const isAssignedMentor =
+      project.mentorId && project.mentorId.toString() === user._id.toString();
+    const isElevated = ["hod", "admin"].includes(user.role);
+
+    if (user.role === "student" && !isOwner) {
+      return res.status(403).json({
+        message: "You can only request final evaluation for your own project.",
+      });
+    }
+
+    if (user.role === "faculty" && !isAssignedMentor && !isElevated) {
+      return res.status(403).json({
+        message: "You are not the assigned mentor for this project.",
+      });
+    }
+
+    // ── GITHUB BACKFILL ────────────────────────────────────────────────────
+    // Before evaluating, re-backfill GitHub commit history so the AI context
+    // has an accurate commit count from the student's repository.
+    // We do this silently — a failure does not block evaluation.
+    if (project.githubUrl) {
+      try {
+        const { backfillGithubHistory } = await import("../services/githubService.js");
+        const backfillResult = await backfillGithubHistory(id, project.githubUrl);
+        console.log(`🔄 Pre-evaluation GitHub backfill for project ${id}:`, backfillResult);
+      } catch (backfillErr) {
+        console.warn(`⚠️ GitHub backfill skipped for project ${id}:`, backfillErr.message);
+      }
+    }
+    // ──────────────────────────────────────────────────────────────────────
+
+    const evaluation = await evaluateFinalProject(id, {
+      forceRefresh: true, // Always force-refresh after backfill so stale cache is cleared
+      _mockGeminiError,
+      _mockGeminiTimeout,
+    });
+
+    return res.json({
+      message: "AI Final Project Evaluation completed successfully",
+      evaluation,
+    });
+  } catch (error) {
+    if (error instanceof AIEvaluationError) {
+      const statusMap = {
+        PROJECT_NOT_FOUND: 404,
+        NO_SUBMISSION_FOUND: 400,
+        CONCURRENT_EVALUATION_IN_PROGRESS: 409,
+        GEMINI_API_FAILURE: 502,
+        MALFORMED_AI_OUTPUT: 502,
+        INVALID_SCHEMA: 502,
+      };
+      const statusCode = statusMap[error.code] || 500;
+      return res.status(statusCode).json({
+        message: error.message,
+        code: error.code,
+        isRetryable: error.isRetryable,
+      });
+    }
+
+    console.error("❌ requestFinalEvaluation unexpected error:", error);
+    return res.status(500).json({ message: "Internal server error during final evaluation" });
+  }
+};
+
+/**
+ * GET /api/projects/:id/final-evaluation
+ * Retrieves the latest AI Final Project Evaluation for the project.
+ */
+export const getLatestFinalEvaluation = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = req.user;
+
+    const project = await Project.findById(id);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    const isOwner = project.studentId.toString() === user._id.toString();
+    const isAssignedMentor =
+      project.mentorId && project.mentorId.toString() === user._id.toString();
+    const isElevated = ["hod", "admin"].includes(user.role);
+
+    if (user.role === "student" && !isOwner) {
+      return res.status(403).json({
+        message: "You can only view evaluation for your own project.",
+      });
+    }
+
+    if (user.role === "faculty" && !isAssignedMentor && !isElevated) {
+      return res.status(403).json({
+        message: "You are not the assigned mentor for this project.",
+      });
+    }
+
+    const evaluation = await AIEvaluation.findOne({ projectId: id }).sort({ evaluationVersion: -1 });
+    if (!evaluation) {
+      return res.json({ evaluation: null });
+    }
+
+    return res.json({ evaluation });
+  } catch (error) {
+    console.error("getLatestFinalEvaluation error:", error);
+    return res.status(500).json({ message: "Server error loading final evaluation" });
+  }
+};
+
+/**
+ * GET /api/projects/:id/final-evaluation/history
+ * Retrieves all chronological AI Final Project Evaluation versions.
+ */
+export const getFinalEvaluationHistory = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = req.user;
+
+    const project = await Project.findById(id);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    const isOwner = project.studentId.toString() === user._id.toString();
+    const isAssignedMentor =
+      project.mentorId && project.mentorId.toString() === user._id.toString();
+    const isElevated = ["hod", "admin"].includes(user.role);
+
+    if (user.role === "student" && !isOwner) {
+      return res.status(403).json({
+        message: "You can only view evaluation history for your own project.",
+      });
+    }
+
+    if (user.role === "faculty" && !isAssignedMentor && !isElevated) {
+      return res.status(403).json({
+        message: "You are not the assigned mentor for this project.",
+      });
+    }
+
+    const history = await AIEvaluation.find({ projectId: id }).sort({ evaluationVersion: 1 });
+
+    return res.json({ history });
+  } catch (error) {
+    console.error("getFinalEvaluationHistory error:", error);
+    return res.status(500).json({ message: "Server error loading final evaluation history" });
+  }
+};
+

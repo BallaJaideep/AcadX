@@ -3,6 +3,7 @@ import api from "../../api/client";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import "./FacultyDashboard.css";
+import Loader from "../../components/common/Loader";
 import { 
   Users, 
   Activity, 
@@ -17,7 +18,8 @@ import {
   Command,
   RotateCcw,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Award
 } from "lucide-react";
 
 const FacultyDashboard = () => {
@@ -87,12 +89,17 @@ const FacultyDashboard = () => {
   };
 
   const openProject = (id) => navigate(`/student/project/${id}`);
+  const openProgressWorkspace = (id) => navigate(`/faculty/project/${id}/progress`);
 
-  if (loading) return (
-    <div className="dashboard-loader">
-      <div className="shimmer-text">Synchronizing Faculty Records...</div>
-    </div>
-  );
+  if (loading) {
+    return (
+      <Loader
+        type="regular"
+        message="Synchronizing faculty command records..."
+        fullPage
+      />
+    );
+  }
 
   const completedCount = projects.filter(p => p.status === "completed").length;
 
@@ -165,9 +172,16 @@ const FacultyDashboard = () => {
                 {paginatedRequests.length === 0 ? <p className="empty-label">No pending mentorship requests.</p> : 
                   paginatedRequests.map(req => (
                     <div key={req._id} className="request-card">
-                      <span className="label-tiny">Project Proposal</span>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
+                        <span className="label-tiny">Project Proposal</span>
+                        {(req.aiReviewId || req.projectId?.latestAiReview) && (
+                          <span style={{ fontSize: "0.7rem", fontWeight: "800", color: "#059669", background: "rgba(16, 185, 129, 0.12)", padding: "2px 8px", borderRadius: "6px" }}>
+                            AI Suitable ({(req.aiReviewId || req.projectId?.latestAiReview)?.suitabilityScore || 90}%)
+                          </span>
+                        )}
+                      </div>
                       <h4 className="mini-title">{req.projectId?.title}</h4>
-                      <p className="mini-meta">{req.studentId?.name}</p>
+                      <p className="mini-meta">{req.studentId?.name} • Sem {req.studentId?.semester || "4"}</p>
                       
                       {rejectForm.id === req._id ? (
                         <div className="reject-recreate-panel">
@@ -307,16 +321,37 @@ const FacultyDashboard = () => {
                         )}
                       </p>
                     </div>
-                    <div className="row-stats">
-                       <div className="progress-mini-track">
-                          <div className="progress-mini-fill" style={{ width: `${p.progress}%` }} />
-                       </div>
-                       <span className="percent-text">{p.progress}%</span>
-                    </div>
-                    <button className="acadx-btn-small ghost" onClick={() => openProject(p.projectId)}>
-                      Manage <ArrowRight size={14} />
-                    </button>
-                  </div>
+                     <div className="row-stats">
+                        <div className="progress-mini-track">
+                           <div className="progress-mini-fill" style={{ width: `${p.progress}%` }} />
+                        </div>
+                        <span className="percent-text">{p.progress}%</span>
+                     </div>
+                     <div style={{ display: "flex", gap: "6px" }}>
+                       <button
+                         className="acadx-btn-small"
+                         style={{ background: "linear-gradient(135deg, #4f46e5, #7c3aed)", color: "#fff", border: "none" }}
+                         onClick={() => navigate(`/faculty/review/${p.projectId}`)}
+                         title="Final Evaluation & Academic Grading"
+                       >
+                         <Award size={13} style={{ marginRight: 4 }} /> Final Evaluation
+                       </button>
+                       <button
+                         className="acadx-btn-small blue"
+                         onClick={() => openProgressWorkspace(p.projectId)}
+                         title="Open Progress Monitoring Workspace"
+                       >
+                         <Activity size={13} style={{ marginRight: 4 }} /> Progress
+                       </button>
+                       <button
+                         className="acadx-btn-small ghost"
+                         onClick={() => openProject(p.projectId)}
+                         title="View Project Details"
+                       >
+                         <Eye size={14} />
+                       </button>
+                     </div>
+                   </div>
                 ))
               }
             </div>

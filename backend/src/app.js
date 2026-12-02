@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import compression from "compression";
 import dotenv from "dotenv";
 import path from "path";
 import fs from "fs";
@@ -25,6 +26,8 @@ import chatRoutes from "./routes/chat.routes.js";
 import finalSubmissionRoutes from "./routes/finalSubmission.routes.js";
 import aiProjectRoutes from "./routes/aiProject.routes.js";
 import analyticsRoutes from "./routes/analytics.routes.js";
+import certificateRoutes from "./routes/certificate.routes.js";
+import resumeStudioRoutes from "./routes/resumeStudio.routes.js";
 
 dotenv.config();
 
@@ -43,6 +46,9 @@ app.use(
   })
 );
 
+// High-performance gzip/deflate compression for all API responses (reduces KB by 70-85% for low internet)
+app.use(compression());
+
 // Body parsers
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
@@ -59,8 +65,38 @@ app.get("/uploads/*", (req, res) => {
   const absolutePath = path.join(uploadsPath, fileSubPath);
   
   if (fs.existsSync(absolutePath)) {
+    if (req.query.download === "true" || req.query.download === "1") {
+      return res.download(absolutePath, path.basename(absolutePath));
+    }
     return res.sendFile(absolutePath);
   } else {
+    if (req.accepts('html')) {
+      return res.status(404).send(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Deliverable Not Found</title>
+          <style>
+            body { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #0f172a; color: #f8fafc; }
+            .card { background: #1e293b; padding: 32px; border-radius: 12px; border: 1px solid #334155; max-width: 500px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+            h2 { color: #f87171; margin-top: 0; }
+            p { color: #94a3b8; line-height: 1.6; font-size: 14px; }
+            .path { font-family: monospace; background: #0f172a; padding: 8px; border-radius: 6px; color: #e2e8f0; word-break: break-all; margin: 12px 0; font-size: 12px; }
+            .btn { display: inline-block; margin-top: 16px; padding: 10px 20px; background: #6366f1; color: white; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 14px; cursor: pointer; }
+          </style>
+        </head>
+        <body>
+          <div class="card">
+            <h2>📄 File Not Found on Disk</h2>
+            <p>The requested deliverable is not found on this server.</p>
+            <div class="path">${req.originalUrl}</div>
+            <p>If you recently restarted the server or uploaded on a previous session, please re-upload the files from your student project dashboard.</p>
+            <button onclick="window.close()" class="btn">Close Window</button>
+          </div>
+        </body>
+        </html>
+      `);
+    }
     return res.status(404).json({
       message: "File not found on disk",
       requestedPath: req.originalUrl,
@@ -123,6 +159,14 @@ app.use("/api/chat", chatRoutes);
 app.use("/api/final-submission", finalSubmissionRoutes);
 // Analytics & Health Monitoring
 app.use("/api/analytics", analyticsRoutes);
+// Verifiable Project Certificates
+app.use("/api/certificate", certificateRoutes);
+
+// Resume Studio (AI Resume Builder + ATS Career Agent)
+app.use("/api/resume-studio", resumeStudioRoutes);
+
+// AI Project Recommendations
+app.use("/api/ai/project", aiProjectRoutes);
 
 /* ======================================================
    404 HANDLER (MUST BE LAST)

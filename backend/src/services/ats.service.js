@@ -1,26 +1,35 @@
-export const checkATSScore = async (portfolio) => {
+// src/services/ats.service.js
+export const checkATSScore = async (portfolio = {}) => {
   let score = 20; // Base score
   const feedback = [];
 
-  // Project Quantity & Status Guide
-  const completed = portfolio.projectsSummary.filter(p => p.status === 'completed').length;
+  const projects = Array.isArray(portfolio.projectsSummary)
+    ? portfolio.projectsSummary
+    : Array.isArray(portfolio.projects)
+    ? portfolio.projects
+    : [];
+
+  const completed = projects.filter((p) => p.status?.toLowerCase() === "completed").length;
   if (completed >= 2) {
     score += 30;
     feedback.push("✅ Strong Project Completion: Having multiple completed projects is excellent for ATS ranking.");
+  } else if (completed >= 1) {
+    score += 20;
+    feedback.push("✅ Verified Capstone Project: Having a completed verified project significantly boosts recruiter ranking.");
   } else {
     feedback.push("💡 Resume Guide: Convert 'In Progress' projects to 'Completed'. Recruiters prioritize finished outcomes.");
   }
 
-  // Skill Density Guide
-  if (portfolio.skills.length >= 8) {
+  const skills = Array.isArray(portfolio.skills) ? portfolio.skills : [];
+  if (skills.length >= 6) {
     score += 25;
     feedback.push("✅ High Keyword Density: Your skill cloud contains high-value industry keywords.");
   } else {
     feedback.push("💡 Resume Guide: Add more specific framework keywords (e.g., Node.js, React, MongoDB) to pass automated filters.");
   }
 
-  // Content Length Guide
-  if (portfolio.about.length > 300) {
+  const about = typeof portfolio.about === "string" ? portfolio.about : "";
+  if (about.length >= 80) {
     score += 25;
     feedback.push("✅ Narrative Depth: Your professional summary is detailed enough to be indexed well.");
   } else {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../../api/client";
+import Loader from "../../components/common/Loader";
 import "./FacultyComplaints.css";
 
 const FacultyComplaints = () => {
@@ -67,9 +68,7 @@ const FacultyComplaints = () => {
         </header>
 
         {loading ? (
-          <div className="exe-loader-container">
-            <div className="shimmer-text">Accessing Dispute Registry...</div>
-          </div>
+          <Loader type="regular" message="Accessing verified dispute registry..." />
         ) : (
           <div className="exe-complaint-stack">
             {complaints.length === 0 ? (

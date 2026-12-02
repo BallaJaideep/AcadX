@@ -1,49 +1,117 @@
 /* ================================================================
-   ACADX — GLOBAL BASE STYLES
+   ACADX — GLOBAL BASE STYLES & UNIFIED DESIGN SYSTEM
+   Single source of truth for all design tokens.
 ================================================================ */
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
 
-* {
+/* ================================================================
+   CSS RESET
+================================================================ */
+*, *::before, *::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-}
-
-:root {
-  /* AcadX Premium Theme — Vibrant Gemini Pink/Lavender/Indigo */
-  --hero-gradient: linear-gradient(135deg, #4338ca 0%, #7c3aed 50%, #db2777 100%);
-  --accent-indigo: #4338ca;
-  --accent-purple: #7c3aed;
-  --accent-pink: #db2777;
-
-  --bg-color: #ffffff;
-  --bg-gradient: linear-gradient(135deg, #ffffff 0%, #f3e8ff 45%, #fce7f3 90%, #ffffff 100%);
-
-  --glass-bg: rgba(255, 255, 255, 0.98);
-  /* Solid white base */
-  --glass-border: rgba(167, 139, 250, 0.45);
-  /* Vivid lavender border */
-  --glass-shadow: 0 15px 50px rgba(124, 58, 237, 0.12), 0 5px 15px rgba(0, 0, 0, 0.03);
-
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
-
-  --gemini-gradient: linear-gradient(90deg, #4338ca, #7c3aed, #db2777, #f472b6);
-
-  --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-body {
-  background: var(--bg-gradient);
-  background-attachment: fixed;
-  color: var(--text-primary);
 }
 
 /* ================================================================
-   GEMINI GRADIENT TEXT UTILITY
+   DESIGN TOKENS
 ================================================================ */
+:root {
+  /* ── Brand Colors ── */
+  --accent-indigo: #4338CA;
+  --accent-purple: #7C3AED;
+  --accent-pink:   #DB2777;
+
+  /* ── Background Scale ── */
+  --bg-primary:   #FFFFFF;
+  --bg-secondary: #F8FAFC;
+  --bg-tertiary:  #F1F5F9;
+
+  /* ── Text Scale ── */
+  --text-primary:   #0F172A;
+  --text-secondary: #334155;
+  --text-muted:     #64748B;
+
+  /* ── Status Colors ── */
+  --success: #059669;
+  --warning: #D97706;
+  --danger:  #DC2626;
+  --info:    #0284C7;
+
+  /* ── Gradients ── */
+  --hero-gradient:   linear-gradient(135deg, #4338CA 0%, #7C3AED 50%, #DB2777 100%);
+  --gemini-gradient: linear-gradient(90deg, #4338CA, #7C3AED, #DB2777, #F472B6);
+
+  /* ── Typography ── */
+  --font-primary: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* ── Spacing ── */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* ── Border Radius ── */
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-xl:   20px;
+  --radius-2xl:  24px;
+  --radius-pill: 9999px;
+
+  /* ── Shadows ── */
+  --shadow-card:  0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.04);
+  --shadow-hover: 0 4px 20px rgba(67, 56, 202, 0.1), 0 1px 4px rgba(0,0,0,0.05);
+  --shadow-modal: 0 20px 60px rgba(0,0,0,0.15);
+
+  /* ── Glass ── (use selectively) */
+  --glass-bg:     rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(167, 139, 250, 0.35);
+
+  /* ── Transitions ── */
+  --transition-fast:   all 0.15s ease;
+  --transition-smooth: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-slow:   all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ── Layout ── */
+  --navbar-height: 64px;
+  --page-max-width: 1440px;
+}
+
+/* ================================================================
+   GLOBAL BASE
+================================================================ */
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-primary);
+  background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 45%, #fdf2f8 90%, #ffffff 100%);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ================================================================
+   TYPOGRAPHY UTILITIES
+================================================================ */
+.text-page-title   { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; color: var(--text-primary); }
+.text-section-title{ font-size: 20px; font-weight: 800; letter-spacing: -0.3px; color: var(--text-primary); }
+.text-card-title   { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+.text-body         { font-size: 14px; font-weight: 500; color: var(--text-secondary); }
+.text-meta         { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.text-micro        { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+
+/* ── Gradient Text ── */
 .gemini-text {
   background: var(--gemini-gradient);
   -webkit-background-clip: text;
@@ -54,40 +122,57 @@ body {
 }
 
 /* ================================================================
-   ANIMATIONS
+   SHARED ALERT UTILITIES
 ================================================================ */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.alert-error {
+  font-size: 13px;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  margin-bottom: 12px;
 }
 
-.fade-in {
-  animation: fadeIn 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+.alert-success {
+  font-size: 13px;
+  color: #166534;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  margin-bottom: 12px;
 }
 
 /* ================================================================
-   GLASS PANEL UTILITY
+   GLASS PANEL UTILITY (use selectively)
 ================================================================ */
 .glass-panel {
   background: var(--glass-bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-  border-radius: 20px;
-  transition: var(--transition-smooth);
+  box-shadow: 0 8px 32px rgba(124, 58, 237, 0.08);
+  border-radius: var(--radius-xl);
 }
 
 /* ================================================================
-   SHIMMER LOADER TEXT
+   ANIMATIONS
 ================================================================ */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes shimmer-fade {
+  0%, 100% { opacity: 0.4; }
+  50%       { opacity: 1; }
+}
+
 .shimmer-text {
   font-size: 14px;
   font-weight: 700;
@@ -97,43 +182,8 @@ body {
   animation: shimmer-fade 1.5s infinite ease-in-out;
 }
 
-@keyframes shimmer-fade {
-
-  0%,
-  100% {
-    opacity: 0.4;
-  }
-
-  50% {
-    opacity: 1;
-  }
-}
-
 /* ================================================================
-   SHARED ALERT UTILITIES
-================================================================ */
-.alert-error {
-  margin-bottom: 12px;
-  font-size: 13px;
-  color: #b91c1c;
-  background-color: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 10px;
-  padding: 10px 14px;
-}
-
-.alert-success {
-  margin-bottom: 12px;
-  font-size: 13px;
-  color: #166534;
-  background-color: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-radius: 10px;
-  padding: 10px 14px;
-}
-
-/* ================================================================
-   AUTH CARD LAYOUT (shared by auth pages)
+   AUTH PAGE LAYOUT (shared)
 ================================================================ */
 .auth-page {
   min-height: 100vh;
@@ -146,9 +196,9 @@ body {
 .auth-card {
   width: 100%;
   max-width: 440px;
-  background-color: rgba(255, 255, 255, 0.9);
-  border-radius: 20px;
-  box-shadow: 0 12px 40px rgba(79, 70, 229, 0.1);
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 12px 40px rgba(67, 56, 202, 0.1);
   padding: 32px;
   border: 1px solid rgba(255, 255, 255, 0.8);
 }
@@ -156,34 +206,22 @@ body {
 .auth-title {
   font-size: 24px;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--text-primary);
   text-align: center;
   margin-bottom: 4px;
 }
 
 .auth-subtitle {
   font-size: 14px;
-  color: #64748b;
+  color: var(--text-muted);
   text-align: center;
   margin-bottom: 24px;
 }
 
 /* ================================================================
-   SCROLLBAR STYLING
+   SCROLLBAR
 ================================================================ */
-::-webkit-scrollbar {
-  width: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #c4b5fd;
-  border-radius: 10px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #a78bfa;
-}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c4b5fd; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #a78bfa; }
